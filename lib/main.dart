@@ -4590,7 +4590,7 @@ class BodyModController extends ChangeNotifier {
 
   // مرحله الف-۱: ورود نیتیو با گوگل (GoogleSignIn Bottom-Sheet) + بررسی پرونده در کلودفلر
   Future<Map<String, dynamic>?> loginWithNativeGoogle(
-    BuildContext context,
+    BuildContext context, {String referralCode = ''}
   ) async {
     final online = await ensureOnlineOrShowEarthBurn(context);
     if (!online) return null;
@@ -4801,7 +4801,7 @@ class BodyModController extends ChangeNotifier {
   Future<Map<String, dynamic>> verifyPhoneOtp(
     BuildContext context, {
     required String rawPhone,
-    required String otpCode,
+    required String otpCode, String referralCode = '',
   }) async {
     final online = await ensureOnlineOrShowEarthBurn(context);
     if (!online) return {'ok': false, 'message': 'اتصال اینترنت برقرار نیست!'};
