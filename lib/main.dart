@@ -7368,8 +7368,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     child: Text(
-                      'هنوز کسی با کد دعوت تو ثبت‌نام و تکمیل فرم نکرده رفیق! 😅
-کد دعوتت رو بفرست برای دوستات تا هم اونا تخفیف بگیرن هم تو ۳ روز رایگان! 🚀',
+                      'هنوز کسی با کد دعوت تو ثبت‌نام و تکمیل فرم نکرده رفیق! 😅\nکد دعوتت رو بفرست برای دوستات تا هم اونا تخفیف بگیرن هم تو ۳ روز رایگان! 🚀',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: bmTextSubColor, fontSize: 13, height: 1.6),
                     ),
