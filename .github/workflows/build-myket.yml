@@ -231,13 +231,13 @@ jobs:
             exit 1
           fi
           echo "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 --decode > bodymod.keystore
-          if ! keytool -list -v -keystore bodymod.keystore -alias bodymod_master_key -storepass Matin1383 | grep -E "SHA1:|SHA256:"; then
+          if ! keytool -list -v -keystore bodymod.keystore -alias bodymod -storepass 'Matin#1383' | grep -E "SHA1:|SHA256:"; then
             echo "❌ خطا: کلید داخل سکرت معتبر نیست! بیلد متوقف شد."
             rm -f bodymod.keystore
             exit 1
           fi
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
-          "$APKSIGNER" sign --ks bodymod.keystore --ks-key-alias bodymod_master_key --ks-pass pass:Matin1383 --key-pass pass:Matin1383 "BodyMod-v2.43.76-Myket.apk"
+          "$APKSIGNER" sign --ks bodymod.keystore --ks-key-alias bodymod --ks-pass pass:'Matin#1383' --key-pass pass:'Matin#1383' "BodyMod-v2.43.76-Myket.apk"
           "$APKSIGNER" verify --print-certs "BodyMod-v2.43.76-Myket.apk" | grep -E "SHA-1|SHA-256"
           rm -f bodymod.keystore
 
