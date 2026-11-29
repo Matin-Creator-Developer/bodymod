@@ -1,589 +1,347 @@
-import os
-import shutil
+import re
 
-WORKER_PATH = os.path.expanduser("~/bodymod/worker.js")
-DART_PATH = os.path.expanduser("~/bodymod/lib/main.dart")
+with open('lib/main.dart', 'r', encoding='utf-8') as f:
+    m = f.read()
 
-def patch_file(path, replacements, label):
-    if not os.path.exists(path):
-        print(f"❌ فایل پیدا نشد: {path}")
-        return
-    shutil.copy2(path, path + ".bak")
-    with open(path, "r", encoding="utf-8") as f:
-        content = f.read()
+new_demo_classes = r'''class BmExerciseOfflineManager {
+  static bool _checkedCleanup = false;
+  static bool showCleanedBanner = false;
 
-    ok_count = 0
-    for name, old, new in replacements:
-        if old in content:
-            content = content.replace(old, new, 1)
-            print(f"✅ [{label}] {name} انجام شد.")
-            ok_count += 1
-        else:
-            print(f"⚠️ [{label}] بخش «{name}» پیدا نشد (شاید قبلاً تغییر کرده).")
-
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(content)
-    print(f"💾 فایل {label} ذخیره شد ({ok_count}/{len(replacements)} تغییر). بکاپ: {path}.bak\n")
-
-# --- 1. تغییرات بک‌اند (worker.js) ---
-worker_helper = """
-async function bmSavePendingReferral(kv, userKey, deviceId, rawRefCode) {
-  try {
-    let clean = String(rawRefCode || '').replace(/`/g, '').trim().toUpperCase();
-    const m = clean.match(/[?&]REF=([^&\\s]+)/i);
-    if (m && m[1]) clean = m[1].toUpperCase();
-    if (/^\\d{11}$/.test(clean)) clean = 'BM-' + clean;
-    if (!/^BM-\\d{6,11}$/.test(clean)) return;
-    if (deviceId) {
-      const ownerDev = await kv.get('ref_owner_device:' + clean);
-      if (ownerDev && ownerDev === deviceId) return;
-    }
-    const ownAcc = await kv.get('ACCOUNT_ID_OF_' + String(userKey));
-    if (ownAcc && ownAcc.toUpperCase() === clean) return;
-    const already = await kv.get('REF_PENDING_USER_' + String(userKey));
-    if (!already) {
-      await kv.put('REF_PENDING_USER_' + String(userKey), clean);
-      const u6 = bmExtractLast6(userKey);
-      if (u6 && u6.length >= 4) {
-        await kv.put('REF_USED_BY_' + u6, clean);
-      }
-    }
-  } catch (_) {}
-}
-
-async function bmGrantReferralOnProfileComplete(kv, userKey, deviceId, inviteeName) {
-  try {
-    const rewardedKey = 'REF_FORM_REWARDED_' + String(userKey);
-    if (await kv.get(rewardedKey)) return;
-    const refCode = await kv.get('REF_PENDING_USER_' + String(userKey));
-    if (!refCode) return;
-    if (deviceId) {
-      const ownerDev = await kv.get('ref_owner_device:' + refCode);
-      if (ownerDev && ownerDev === deviceId) return;
-    }
-    let inviterUserKey = await kv.get('REF_OWNER_' + refCode);
-    const inv6 = bmExtractLast6(refCode);
-    if (!inviterUserKey && inv6) {
-      inviterUserKey = await kv.get('REF_OWNER_' + inv6);
-    }
-    if (!inviterUserKey || inviterUserKey === String(userKey)) return;
-
-    const inviterAccId = await bmGetOrCreateAccountId(kv, inviterUserKey);
-    const listKey = 'REF_INVITED_LIST_' + String(inviterAccId).toUpperCase();
-    let invitedList = [];
-    try {
-      const rawList = await kv.get(listKey);
-      if (rawList) invitedList = JSON.parse(rawList);
-      if (!Array.isArray(invitedList)) invitedList = [];
-    } catch (_) { invitedList = []; }
-
-    const cleanName = String(inviteeName || '').trim() || 'رفیق ورزشکار';
-    invitedList.unshift({ name: cleanName });
-    await kv.put(listKey, JSON.stringify(invitedList.slice(0, 500)));
-
-    const prevCnt = parseInt((await kv.get('REF_INVITED_CNT_' + inv6)) || '0', 10) || 0;
-    const prevDays = parseInt((await kv.get('REF_BONUS_DAYS_' + inv6)) || '0', 10) || 0;
-    const prevUntil = parseInt((await kv.get('REF_VIP_UNTIL_' + inv6)) || '0', 10) || 0;
-    const baseT = prevUntil > Date.now() ? prevUntil : Date.now();
-    const newUntil = baseT + (3 * 86400 * 1000);
-
-    await kv.put('REF_INVITED_CNT_' + inv6, String(prevCnt + 1));
-    await kv.put('REF_BONUS_DAYS_' + inv6, String(prevDays + 3));
-    await kv.put('REF_VIP_UNTIL_' + inv6, String(newUntil));
-    await kv.put(rewardedKey, 'true');
-
-    const invRaw = await kv.get('profile:' + inviterUserKey);
-    if (invRaw) {
-      const invProfile = JSON.parse(invRaw);
-      const curExp = Number(invProfile.subscriptionExpiresAt) || 0;
-      const invBase = curExp > Date.now() ? curExp : Date.now();
-      invProfile.subscriptionExpiresAt = invBase + (3 * 86400 * 1000);
-      invProfile.hasActiveSubscription = true;
-      invProfile.subscriptionDaysRemaining = Math.ceil((invProfile.subscriptionExpiresAt - Date.now()) / 86400000);
-      if (!invProfile.subscriptionTier || invProfile.subscriptionTier === 'بدون اشتراک') {
-        invProfile.subscriptionTier = 'هدیه ۳ روزه دعوت از دوست 🎁';
-      }
-      await kv.put('profile:' + inviterUserKey, JSON.stringify(invProfile));
-    }
-  } catch (_) {}
-}
-"""
-
-invited_list_route = """    // --- روت لیست دعوت شدگان (فقط نام و تعداد بر اساس Account ID) ---
-    if (request.url.includes('/api/referral/invited-list')) {
-      const corsH = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-User-ID, X-Device-ID' };
-      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsH });
-      const user = await authenticateRequest(request, env, new URL(request.url));
-      if (!user) {
-        return new Response(JSON.stringify({ ok: false, error: 'اول وارد حسابت شو رفیق! 🔐' }), { status: 401, headers: corsH });
-      }
-      const kvInv = getSafeKv(env);
-      const uKey = getUserKey(user);
-      const accId = await bmGetOrCreateAccountId(kvInv, uKey);
-      const rawList = await kvInv.get('REF_INVITED_LIST_' + String(accId).toUpperCase());
-      let list = [];
-      try {
-        if (rawList) list = JSON.parse(rawList);
-        if (!Array.isArray(list)) list = [];
-      } catch (_) { list = []; }
-      const safeNames = list.map((x) => ({ name: String((x && x.name) ? x.name : 'رفیق ورزشکار') }));
-      return new Response(JSON.stringify({ ok: true, count: safeNames.length, invited: safeNames }), { status: 200, headers: corsH });
-    }
-
-"""
-
-worker_replacements = [
-    (
-        "اضافه کردن توابع کمکی رفرال و لیست دعوت‌شدگان",
-        "// --- [END BETA & REFERRAL ENGINE] ---",
-        worker_helper + "\n// --- [END BETA & REFERRAL ENGINE] ---"
-    ),
-    (
-        "اضافه کردن روت /api/referral/invited-list",
-        "    // --- روت شمارش معکوس ۱۰۰۰ نفر بتا، دعوت دوست، ۱ روز هدیه ثبت‌نام و کنترل ورژن ---",
-        invited_list_route + "    // --- روت شمارش معکوس ۱۰۰۰ نفر بتا، دعوت دوست، ۱ روز هدیه ثبت‌نام و کنترل ورژن ---"
-    ),
-    (
-        "ثبت کد دعوت در ورود با گوگل",
-        """        if (gnDevId && initResult.profile && initResult.profile.accountId) {
-          await kv.put("ref_owner_device:" + String(initResult.profile.accountId).toUpperCase(), gnDevId);
-        }""",
-        """        if (gnDevId && initResult.profile && initResult.profile.accountId) {
-          await kv.put("ref_owner_device:" + String(initResult.profile.accountId).toUpperCase(), gnDevId);
-        }
-        if (!initResult.hasExistingProfile && (body.referralCode || body.referral_code)) {
-          await bmSavePendingReferral(kv, userData.email, gnDevId, body.referralCode || body.referral_code);
-        }"""
-    ),
-    (
-        "ثبت کد دعوت در ورود با موبایل",
-        """        if (oDevId && initResult.profile && initResult.profile.accountId) {
-          await kv.put("ref_owner_device:" + String(initResult.profile.accountId).toUpperCase(), oDevId);
-        }""",
-        """        if (oDevId && initResult.profile && initResult.profile.accountId) {
-          await kv.put("ref_owner_device:" + String(initResult.profile.accountId).toUpperCase(), oDevId);
-        }
-        if (!initResult.hasExistingProfile && (body.referralCode || body.referral_code)) {
-          await bmSavePendingReferral(kv, normalizedPhone, oDevId, body.referralCode || body.referral_code);
-        }"""
-    ),
-    (
-        "اعطای ۳ روز هدیه و ثبت در لیست دعوت‌شدگان هنگام تکمیل فرم",
-        """          const enriched = enrichProfileWithAccessAndLocks(updatedProfile, user);
-          await kv.put("profile:" + userKey, JSON.stringify(enriched));
-          const quotas = await getUserQuotaStatus(kv, userKey, enriched.isAdmin);""",
-        """          const enriched = enrichProfileWithAccessAndLocks(updatedProfile, user);
-          await kv.put("profile:" + userKey, JSON.stringify(enriched));
-          await bmGrantReferralOnProfileComplete(kv, userKey, deviceId, enriched.displayName || enriched.name);
-          const quotas = await getUserQuotaStatus(kv, userKey, enriched.isAdmin);"""
-    ),
-]
-
-# --- 2. تغییرات فرانت‌اند (lib/main.dart) ---
-invited_sheet_dart = """  void _showInvitedUsersSheet(BuildContext context, BodyModController c) {
-    if (!c.profile.isLoggedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('رفیق اول وارد حسابت شو تا لیست دعوت‌شدگانت رو ببینی! 🔐')),
-      );
-      return;
-    }
-    bmShowResponsiveSheet(
-      context: context,
-      backgroundColor: BMColors.cardDark,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => FutureBuilder<http.Response>(
-        future: http
-            .get(
-              Uri.parse('${AppConfig.serverBaseUrl}/api/referral/invited-list'),
-              headers: c._authHeaders,
-            )
-            .timeout(const Duration(seconds: 12)),
-        builder: (ctx, snap) {
-          if (snap.connectionState == ConnectionState.waiting) {
-            return const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          int totalCount = 0;
-          List<String> names = [];
-          String? errText;
-          if (snap.hasError || !snap.hasData) {
-            errText = 'خطا در ارتباط با سرور کلودفلر! اینترنتت رو چک کن 🌐';
-          } else if (snap.data!.statusCode == 200) {
-            try {
-              final d = jsonDecode(utf8.decode(snap.data!.bodyBytes));
-              if (d is Map && d['ok'] == true) {
-                totalCount = (d['count'] as num?)?.toInt() ?? 0;
-                final rawInv = d['invited'];
-                if (rawInv is List) {
-                  names = rawInv
-                      .map((e) => (e is Map ? (e['name'] ?? 'رفیق ورزشکار') : e).toString())
-                      .toList();
-                }
-              } else {
-                errText = (d is Map ? (d['error'] ?? 'خطا در دریافت لیست') : 'خطا در دریافت لیست').toString();
-              }
-            } catch (_) {
-              errText = 'خطا در خواندن اطلاعات سرور!';
-            }
-          } else {
-            errText = 'خطا در دریافت لیست (کد ${snap.data!.statusCode})';
-          }
-
-          return Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Text('👥🎁 ', style: TextStyle(fontSize: 22)),
-                    Expanded(
-                      child: Text(
-                        'لیست دعوت شدگان ($totalCount نفر)',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                          color: bmTextColor,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      icon: Icon(Icons.close_rounded, color: bmTextSubColor),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                if (errText != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(
-                      errText,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent, fontSize: 13),
-                    ),
-                  )
-                else if (names.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text(
-                      'هنوز کسی با کد دعوت تو ثبت‌نام و تکمیل فرم نکرده رفیق! 😅\nکد دعوتت رو بفرست برای دوستات تا هم اونا تخفیف بگیرن هم تو ۳ روز رایگان! 🚀',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: bmTextSubColor, fontSize: 13, height: 1.6),
-                    ),
-                  )
-                else
-                  ...List.generate(names.length, (i) {
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                      decoration: BoxDecoration(
-                        color: bmSurfaceColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: BMColors.neonCyan.withOpacity(0.35)),
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 14,
-                            backgroundColor: BMColors.neonGreen.withOpacity(0.2),
-                            child: Text(
-                              '${i + 1}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: BMColors.neonGreen,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              names[i],
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                                color: bmTextColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-              ],
-            ),
-          );
-        },
-      ),
-    );
+  static int _iranTodayEpochDay() {
+    final iran = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
+    return DateTime.utc(iran.year, iran.month, iran.day).millisecondsSinceEpoch ~/ 86400000;
   }
 
-"""
+  static Future<void> checkAndCleanupOldCache() async {
+    if (_checkedCleanup) return;
+    _checkedCleanup = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedDay = prefs.getInt('bm_offline_ex_day_v2') ?? 0;
+      final today = _iranTodayEpochDay();
+      if (savedDay > 0 && (today - savedDay) >= 3) {
+        await prefs.remove('bm_offline_ex_gif_cache_v2');
+        await prefs.remove('bm_offline_ex_day_v2');
+        showCleanedBanner = true;
+      }
+    } catch (_) {}
+  }
 
-dart_replacements = [
-    (
-        "تغییر متن حریم خصوصی در راهنمای حافظه مربی",
-        "'(خیالت راحت رفیق، این اطلاعات کاملاً امن هستن 🔒)';",
-        "'🔒 خیالت راحت رفیق! اطلاعاتت و حریم خصوصیت به صورت ۱۰۰٪ امن محافظت میشه.';"
-    ),
-    (
-        "اضافه کردن پارامتر referralCode به ورود گوگل",
-        """  Future?> loginWithNativeGoogle(
-    BuildContext context,
-  ) async {""",
-        """  Future?> loginWithNativeGoogle(
-    BuildContext context, {
-    String referralCode = '',
-  }) async {"""
-    ),
-    (
-        "ارسال referralCode به سرور در ورود گوگل",
-        """              'photo_url': account.photoUrl ?? '',
-              'deviceId': deviceId,
-            }),""",
-        """              'photo_url': account.photoUrl ?? '',
-              'deviceId': deviceId,
-              if (referralCode.trim().isNotEmpty) 'referralCode': referralCode.trim(),
-            }),"""
-    ),
-    (
-        "اضافه کردن پارامتر referralCode به تایید OTP موبایل",
-        """  Future> verifyPhoneOtp(
-    BuildContext context, {
-    required String rawPhone,
-    required String otpCode,
-  }) async {""",
-        """  Future> verifyPhoneOtp(
-    BuildContext context, {
-    required String rawPhone,
-    required String otpCode,
-    String referralCode = '',
-  }) async {"""
-    ),
-    (
-        "ارسال referralCode به سرور در تایید OTP موبایل",
-        """              'otpToken': _lastOtpStatelessToken,
-              'deviceId': deviceId,
-            }),""",
-        """              'otpToken': _lastOtpStatelessToken,
-              'deviceId': deviceId,
-              if (referralCode.trim().isNotEmpty) 'referralCode': referralCode.trim(),
-            }),"""
-    ),
-    (
-        "اضافه کردن کنترلر کد دعوت به پاپ‌آپ ثبت‌نام",
-        """  final TextEditingController _phoneCtrl = TextEditingController();
-  final TextEditingController _otpCtrl = TextEditingController();""",
-        """  final TextEditingController _phoneCtrl = TextEditingController();
-  final TextEditingController _otpCtrl = TextEditingController();
-  final TextEditingController _refCodeCtrl = TextEditingController();"""
-    ),
-    (
-        "dispose کردن کنترلر کد دعوت",
-        """    _phoneCtrl.dispose();
-    _otpCtrl.dispose();""",
-        """    _phoneCtrl.dispose();
-    _otpCtrl.dispose();
-    _refCodeCtrl.dispose();"""
-    ),
-    (
-        "اضافه کردن کادر کد دعوت و هشدار گوگل در پاپ‌آپ ثبت‌نام",
-        """            // روش اول: ورود نیتیو با گوگل (Google Sign-In)
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BMColors.neonCyan,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                onPressed: _busy
-                    ? null
-                    : () async {
-                        setState(() => _busy = true);
-                        final res = await c.loginWithNativeGoogle(context);""",
-        """            // فیلد اختیاری کد دعوت + هشدار مهم قبل از ورود
-            TextField(
-              controller: _refCodeCtrl,
-              textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(
-                labelText: 'کد دعوت دوستت (اختیاری - مثلاً BM-12345678910)',
-                prefixIcon: Icon(Icons.card_giftcard_rounded),
+  static Future<Uint8List?> getCachedGif(String exerciseName) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('bm_offline_ex_gif_cache_v2');
+      if (raw == null || raw.isEmpty) return null;
+      final Map<String, dynamic> map = jsonDecode(raw);
+      final entry = map[exerciseName];
+      if (entry is String && entry.isNotEmpty) {
+        return base64Decode(entry);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<bool> isTodayDownloaded() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedDay = prefs.getInt('bm_offline_ex_day_v2') ?? 0;
+      return savedDay > 0 && (_iranTodayEpochDay() - savedDay) < 3;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> downloadAllForToday(List<String> names) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final Map<String, dynamic> cache = {};
+      for (final name in names) {
+        final rUri = Uri.parse(
+          '${AppConfig.serverBaseUrl}/api/exercise-media/resolve?q=${Uri.encodeComponent(name)}',
+        );
+        final rRes = await http.get(rUri).timeout(const Duration(seconds: 10));
+        if (rRes.statusCode == 200) {
+          final data = jsonDecode(utf8.decode(rRes.bodyBytes));
+          if (data['found'] == true && data['gifUrl'] != null) {
+            final gRes = await http.get(Uri.parse(data['gifUrl'].toString())).timeout(const Duration(seconds: 12));
+            if (gRes.statusCode == 200) {
+              cache[name] = base64Encode(gRes.bodyBytes);
+            }
+          }
+        }
+      }
+      if (cache.isNotEmpty) {
+        await prefs.setString('bm_offline_ex_gif_cache_v2', jsonEncode(cache));
+        await prefs.setInt('bm_offline_ex_day_v2', _iranTodayEpochDay());
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+}
+
+class BmExerciseDemoBox extends StatefulWidget {
+  final String exerciseName;
+  final String muscleGroup;
+  final List<String> allTodayNames;
+
+  const BmExerciseDemoBox({
+    super.key,
+    required this.exerciseName,
+    required this.muscleGroup,
+    required this.allTodayNames,
+  });
+
+  @override
+  State<BmExerciseDemoBox> createState() => _BmExerciseDemoBoxState();
+}
+
+class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
+  Uint8List? _offlineGif;
+  String? _onlineGifUrl;
+  bool _loading = true;
+  bool _notFound = false;
+  bool _downloadingAll = false;
+  bool _todaySaved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initMedia();
+  }
+
+  @override
+  void didUpdateWidget(covariant BmExerciseDemoBox oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.exerciseName != widget.exerciseName) {
+      _initMedia();
+    }
+  }
+
+  Future<void> _initMedia() async {
+    if (mounted) setState(() { _loading = true; _notFound = false; _offlineGif = null; _onlineGifUrl = null; });
+    await BmExerciseOfflineManager.checkAndCleanupOldCache();
+    if (BmExerciseOfflineManager.showCleanedBanner && mounted) {
+      BmExerciseOfflineManager.showCleanedBanner = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              duration: Duration(seconds: 6),
+              content: Text(
+                'رفیق نگران نباش حافظه گوشیت پر نمیشه 😅 دیتای ۳ روز قبل پاک شد و الان می‌تونی دیتای جدید دانلود کنی 😉',
               ),
             ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: BMColors.warningAmber.withOpacity(0.14),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: BMColors.warningAmber.withOpacity(0.6)),
-              ),
+          );
+        }
+      });
+    }
+
+    final savedToday = await BmExerciseOfflineManager.isTodayDownloaded();
+    final cached = await BmExerciseOfflineManager.getCachedGif(widget.exerciseName);
+    if (cached != null) {
+      if (mounted) {
+        setState(() {
+          _offlineGif = cached;
+          _todaySaved = savedToday;
+          _loading = false;
+        });
+      }
+      return;
+    }
+
+    try {
+      final uri = Uri.parse(
+        '${AppConfig.serverBaseUrl}/api/exercise-media/resolve?q=${Uri.encodeComponent(widget.exerciseName)}&m=${Uri.encodeComponent(widget.muscleGroup)}',
+      );
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(res.bodyBytes));
+        if (data['found'] == true && data['gifUrl'] != null && mounted) {
+          setState(() {
+            _onlineGifUrl = data['gifUrl'].toString();
+            _todaySaved = savedToday;
+            _loading = false;
+          });
+          return;
+        }
+      }
+    } catch (_) {}
+
+    if (mounted) {
+      setState(() {
+        _notFound = true;
+        _todaySaved = savedToday;
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return Container(
+        height: 90,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: bmSurfaceColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: BMColors.neonCyan.withOpacity(0.3)),
+        ),
+        child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
+
+    if (_notFound || (_offlineGif == null && _onlineGifUrl == null)) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: bmSurfaceColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: BMColors.neonCyan.withOpacity(0.35)),
+        ),
+        child: Row(
+          children: [
+            const Text('🔍', style: TextStyle(fontSize: 16)),
+            const SizedBox(width: 8),
+            Expanded(
               child: Text(
-                '⚠️ اگه کد دعوت داری و میخای از گوگل استفاده کنی، قبل از زدن دکمه گوگل باید کد دعوتت رو بزنی وگرنه دیگه نمیتونی کد بزنی',
+                'برای این حرکت خاص انیمیشن موجود نیست، توی گوگل سرچ کن',
                 style: TextStyle(
                   fontSize: 11.8,
-                  fontWeight: FontWeight.w800,
-                  color: BMColors.warningAmber,
-                  height: 1.45,
+                  fontWeight: FontWeight.w700,
+                  color: bmTextSubColor,
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+          ],
+        ),
+      );
+    }
 
-            // روش اول: ورود نیتیو با گوگل (Google Sign-In)
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BMColors.neonCyan,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+    return Column(
+      children: [
+        Container(
+          height: 185,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: BMColors.neonCyan.withOpacity(0.5), width: 1.5),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _offlineGif != null
+                  ? Image.memory(_offlineGif!, fit: BoxFit.contain, gaplessPlayback: true)
+                  : Image.network(
+                      _onlineGifUrl!,
+                      fit: BoxFit.contain,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Text(
+                          'برای این حرکت خاص انیمیشن موجود نیست، توی گوگل سرچ کن',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12, color: Colors.black87),
+                        ),
+                      ),
+                    ),
+              if (_offlineGif != null)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.black87,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'آفلاین ⚡',
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: BMColors.neonGreen),
+                    ),
                   ),
                 ),
-                onPressed: _busy
-                    ? null
-                    : () async {
-                        setState(() => _busy = true);
-                        final res = await c.loginWithNativeGoogle(
-                          context,
-                          referralCode: _refCodeCtrl.text.trim(),
-                        );"""
-    ),
-    (
-        "پاس دادن کد دعوت در تایید OTP موبایل",
-        """                          final res = await c.verifyPhoneOtp(
-                            context,
-                            rawPhone: phone,
-                            otpCode: code,
-                          );""",
-        """                          final res = await c.verifyPhoneOtp(
-                            context,
-                            rawPhone: phone,
-                            otpCode: code,
-                            referralCode: _refCodeCtrl.text.trim(),
-                          );"""
-    ),
-    (
-        "اضافه کردن گزینه «لیست دعوت شدگان» بالای پنل مدیرعامل در منوی همبرگری",
-        """            // فقط اگر کلودفلر تایید کند که کاربر مدیرعامل است، گزینه پنل مدیرعامل نمایش داده می‌شود!
-            if (c.profile.isAdmin) ...[""",
-        """            ListTile(
-              leading: Icon(
-                Icons.people_alt_rounded,
-                color: BMColors.neonCyan,
-              ),
-              title: const Text(
-                'لیست دعوت شدگان 👥',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-              subtitle: const Text(
-                'مشاهده اسم و تعداد دوستانی که با کد تو اومدن',
-                style: TextStyle(fontSize: 11.5),
-              ),
-              onTap: () {
-                Navigator.pop(context);
-                _showInvitedUsersSheet(context, c);
-              },
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: _todaySaved ? BMColors.neonGreen : BMColors.neonCyan.withOpacity(0.5)),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            // فقط اگر کلودفلر تایید کند که کاربر مدیرعامل است، گزینه پنل مدیرعامل نمایش داده می‌شود!
-            if (c.profile.isAdmin) ...["""
-    ),
-    (
-        "اضافه کردن پنجره لیست دعوت شدگان",
-        "  void _showReferralInviteSheet(BuildContext context, BodyModController c) {",
-        invited_sheet_dart + "  void _showReferralInviteSheet(BuildContext context, BodyModController c) {"
-    ),
-    (
-        "آپدیت متن پاپ‌آپ دعوت از دوست",
-        "• به محض اینکه دوستت اشتراک بخره، ۳ روز اشتراک رایگان به حساب تو اضافه می‌شه! 🚀💎",
-        "• به محض اینکه دوستت با کد تو ثبت‌نام کنه و فرم مشخصاتش رو کامل کنه، ۳ روز اشتراک رایگان به حساب تو اضافه می‌شه! 🚀💎"
-    ),
-    (
-        "حذف کادر وارد کردن کد دعوت از پایین پاپ‌آپ دعوت از دوست",
-        """                const Divider(height: 24),
-                Text(
-                  'کد یا لینک دعوت دوستت رو داری؟ اینجا بزن تا ۳۰٪ تخفیف اشتراک بگیری 👇',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: bmTextColor,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: bmRefInputCtrl,
-                        textDirection: TextDirection.ltr,
-                        style: TextStyle(fontSize: 12.5, color: bmTextColor),
-                        decoration: InputDecoration(
-                          hintText: bmAppliedRefCode.isNotEmpty
-                              ? 'کد فعال: $bmAppliedRefCode (۳۰٪ تخفیف)'
-                              : 'کد دعوت (آیدی اکانت) رفیقت رو بزن (مثلاً BM-12345678910)',
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: bmYellowBoxColor,
-                        foregroundColor: bmOnYellowBoxColor,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: bmRefSubmitting
-                          ? null
-                          : () async {
-                              if (!c.profile.isLoggedIn) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('رفیق اول با گوگل یا شماره موبایل وارد حسابت شو! 🔐'),
-                                  ),
-                                );
-                                return;
-                              }
-                              bmUserPhoneGlobal = c.profile.userKey;
-                              await bmSubmitFriendReferralCode(ctx, () {
-                                if (ctx.mounted) setSheetState(() {});
-                              });
-                              if (bmAppliedRefCode.isNotEmpty) {
-                                c.appliedDiscountCode = bmAppliedRefCode;
-                                c.appliedDiscountPercent = 30;
-                                c.discountedSubscriptionPriceToman = 349300;
-                                c.notifyListeners();
-                              }
-                            },
-                      child: Text(
-                        bmRefSubmitting ? '...' : 'اعمال ۳۰٪ تخفیف',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
-                          color: bmOnYellowBoxColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),""",
-        ""
-    ),
-]
+            onPressed: (_downloadingAll || _todaySaved)
+                ? null
+                : () async {
+                    setState(() => _downloadingAll = true);
+                    final ok = await BmExerciseOfflineManager.downloadAllForToday(widget.allTodayNames);
+                    if (mounted) {
+                      setState(() {
+                        _downloadingAll = false;
+                        _todaySaved = ok;
+                      });
+                      if (ok) {
+                        _initMedia();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('همه‌ی انیمیشن‌های امروز برای حالت آفلاین (تا ۳ روز) دانلود شد! ⚡📥')),
+                        );
+                      }
+                    }
+                  },
+            icon: _downloadingAll
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : Icon(_todaySaved ? Icons.offline_pin_rounded : Icons.download_for_offline_outlined, size: 18),
+            label: Text(
+              _downloadingAll
+                  ? 'در حال دانلود انیمیشن‌های امروز...'
+                  : (_todaySaved ? 'انیمیشن‌های امروز آفلاین ذخیره شد ✅ (پاکسازی خودکار بعد از ۳ روز)' : 'دانلود انیمیشن‌های امروز برای حالت آفلاین ⬇️'),
+              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}'''
 
-patch_file(WORKER_PATH, worker_replacements, "worker.js")
-patch_file(DART_PATH, dart_replacements, "main.dart")
-print("🚀 تموم شد رفیق! همه تغییرات با موفقیت اعمال شدن.")
+m_cls_pat = re.compile(r'class BmExerciseOfflineManager \{.*?(?=\nclass BmNativeBridge \{)', re.S)
+assert m_cls_pat.search(m), "❌ کلاس‌های BmExercise پیدا نشد!"
+m = m_cls_pat.sub(new_demo_classes + '\n', m, count=1)
+
+# جایگزینی دقیقِ Container با شمارش پرانتزهای باز و بسته
+marker = 'میتونی اسم تمرین رو توی گوگل سرچ کنی و ببینی چطوری انجام میشه'
+idx = m.find(marker)
+assert idx != -1, "❌ متن گوگل پیدا نشد!"
+start = m.rfind('Container(', 0, idx)
+assert start != -1, "❌ شروع Container پیدا نشد!"
+
+depth = 0
+end = -1
+for i in range(start, len(m)):
+    if m[i] == '(':
+        depth += 1
+    elif m[i] == ')':
+        depth -= 1
+        if depth == 0:
+            end = i + 1
+            break
+
+assert end != -1, "❌ پایان Container پیدا نشد!"
+
+new_box_call = """BmExerciseDemoBox(
+                exerciseName: bmExStr(safeIdx, 'title', activeStep.name),
+                muscleGroup: bmExStr(safeIdx, 'muscle', activeStep.muscleGroup),
+                allTodayNames: List.generate(steps.length, (i) => bmExStr(i, 'title', steps[i].name)),
+              )"""
+
+m = m[:start] + new_box_call + m[end:]
+
+with open('lib/main.dart', 'w', encoding='utf-8') as f:
+    f.write(m)
+print("✅ lib/main.dart با شمارش دقیق پرانتزها جراحی شد! 🎉")

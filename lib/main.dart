@@ -87,44 +87,38 @@ String _bmSavedBirthStr = '';
 
 
 class BmExerciseOfflineManager {
-  static bool _checkedTodayCleanup = false;
-  static bool showYesterdayCleanedBanner = false;
+  static bool _checkedCleanup = false;
+  static bool showCleanedBanner = false;
 
-  static String _iranTodayStr() {
+  static int _iranTodayEpochDay() {
     final iran = DateTime.now().toUtc().add(const Duration(hours: 3, minutes: 30));
-    final y = iran.year.toString().padLeft(4, '0');
-    final m = iran.month.toString().padLeft(2, '0');
-    final d = iran.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
+    return DateTime.utc(iran.year, iran.month, iran.day).millisecondsSinceEpoch ~/ 86400000;
   }
 
-  static Future<void> checkAndCleanupYesterday() async {
-    if (_checkedTodayCleanup) return;
-    _checkedTodayCleanup = true;
+  static Future<void> checkAndCleanupOldCache() async {
+    if (_checkedCleanup) return;
+    _checkedCleanup = true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedDate = prefs.getString('bm_offline_ex_date_v1') ?? '';
-      final today = _iranTodayStr();
-      if (savedDate.isNotEmpty && savedDate != today) {
-        await prefs.remove('bm_offline_ex_cache_v1');
-        await prefs.remove('bm_offline_ex_date_v1');
-        showYesterdayCleanedBanner = true;
+      final savedDay = prefs.getInt('bm_offline_ex_day_v2') ?? 0;
+      final today = _iranTodayEpochDay();
+      if (savedDay > 0 && (today - savedDay) >= 3) {
+        await prefs.remove('bm_offline_ex_gif_cache_v2');
+        await prefs.remove('bm_offline_ex_day_v2');
+        showCleanedBanner = true;
       }
     } catch (_) {}
   }
 
-  static Future<List<Uint8List>?> getCachedFrames(String exerciseName) async {
+  static Future<Uint8List?> getCachedGif(String exerciseName) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('bm_offline_ex_cache_v1');
+      final raw = prefs.getString('bm_offline_ex_gif_cache_v2');
       if (raw == null || raw.isEmpty) return null;
       final Map<String, dynamic> map = jsonDecode(raw);
       final entry = map[exerciseName];
-      if (entry is List && entry.length >= 2) {
-        return [
-          base64Decode(entry[0].toString()),
-          base64Decode(entry[1].toString()),
-        ];
+      if (entry is String && entry.isNotEmpty) {
+        return base64Decode(entry);
       }
     } catch (_) {}
     return null;
@@ -133,7 +127,8 @@ class BmExerciseOfflineManager {
   static Future<bool> isTodayDownloaded() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      return (prefs.getString('bm_offline_ex_date_v1') ?? '') == _iranTodayStr();
+      final savedDay = prefs.getInt('bm_offline_ex_day_v2') ?? 0;
+      return savedDay > 0 && (_iranTodayEpochDay() - savedDay) < 3;
     } catch (_) {
       return false;
     }
@@ -150,19 +145,17 @@ class BmExerciseOfflineManager {
         final rRes = await http.get(rUri).timeout(const Duration(seconds: 10));
         if (rRes.statusCode == 200) {
           final data = jsonDecode(utf8.decode(rRes.bodyBytes));
-          final frames = data['frames'];
-          if (frames is List && frames.length >= 2) {
-            final f0 = await http.get(Uri.parse('${AppConfig.serverBaseUrl}${frames[0]}')).timeout(const Duration(seconds: 10));
-            final f1 = await http.get(Uri.parse('${AppConfig.serverBaseUrl}${frames[1]}')).timeout(const Duration(seconds: 10));
-            if (f0.statusCode == 200 && f1.statusCode == 200) {
-              cache[name] = [base64Encode(f0.bodyBytes), base64Encode(f1.bodyBytes)];
+          if (data['found'] == true && data['gifUrl'] != null) {
+            final gRes = await http.get(Uri.parse(data['gifUrl'].toString())).timeout(const Duration(seconds: 12));
+            if (gRes.statusCode == 200) {
+              cache[name] = base64Encode(gRes.bodyBytes);
             }
           }
         }
       }
       if (cache.isNotEmpty) {
-        await prefs.setString('bm_offline_ex_cache_v1', jsonEncode(cache));
-        await prefs.setString('bm_offline_ex_date_v1', _iranTodayStr());
+        await prefs.setString('bm_offline_ex_gif_cache_v2', jsonEncode(cache));
+        await prefs.setInt('bm_offline_ex_day_v2', _iranTodayEpochDay());
         return true;
       }
     } catch (_) {}
@@ -187,11 +180,10 @@ class BmExerciseDemoBox extends StatefulWidget {
 }
 
 class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
-  List<Uint8List>? _offlineBytes;
-  List<String>? _onlineUrls;
-  int _frameIdx = 0;
-  Timer? _animTimer;
+  Uint8List? _offlineGif;
+  String? _onlineGifUrl;
   bool _loading = true;
+  bool _notFound = false;
   bool _downloadingAll = false;
   bool _todaySaved = false;
 
@@ -199,9 +191,6 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
   void initState() {
     super.initState();
     _initMedia();
-    _animTimer = Timer.periodic(const Duration(milliseconds: 900), (_) {
-      if (mounted) setState(() => _frameIdx = (_frameIdx == 0) ? 1 : 0);
-    });
   }
 
   @override
@@ -212,24 +201,18 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
     }
   }
 
-  @override
-  void dispose() {
-    _animTimer?.cancel();
-    super.dispose();
-  }
-
   Future<void> _initMedia() async {
-    if (mounted) setState(() => _loading = true);
-    await BmExerciseOfflineManager.checkAndCleanupYesterday();
-    if (BmExerciseOfflineManager.showYesterdayCleanedBanner && mounted) {
-      BmExerciseOfflineManager.showYesterdayCleanedBanner = false;
+    if (mounted) setState(() { _loading = true; _notFound = false; _offlineGif = null; _onlineGifUrl = null; });
+    await BmExerciseOfflineManager.checkAndCleanupOldCache();
+    if (BmExerciseOfflineManager.showCleanedBanner && mounted) {
+      BmExerciseOfflineManager.showCleanedBanner = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               duration: Duration(seconds: 6),
               content: Text(
-                'رفیق نگران نباش حافظه گوشیت به این زودی پر نمیشه 😅 دیتایی که دیروز دانلود کردی پاک شده و الان میتونی دیتای جدید دانلود کنی 😉',
+                'رفیق نگران نباش حافظه گوشیت پر نمیشه 😅 دیتای ۳ روز قبل پاک شد و الان می‌تونی دیتای جدید دانلود کنی 😉',
               ),
             ),
           );
@@ -238,11 +221,11 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
     }
 
     final savedToday = await BmExerciseOfflineManager.isTodayDownloaded();
-    final cached = await BmExerciseOfflineManager.getCachedFrames(widget.exerciseName);
-    if (cached != null && cached.length >= 2) {
+    final cached = await BmExerciseOfflineManager.getCachedGif(widget.exerciseName);
+    if (cached != null) {
       if (mounted) {
         setState(() {
-          _offlineBytes = cached;
+          _offlineGif = cached;
           _todaySaved = savedToday;
           _loading = false;
         });
@@ -257,14 +240,9 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
         final data = jsonDecode(utf8.decode(res.bodyBytes));
-        final frames = data['frames'];
-        if (frames is List && frames.length >= 2 && mounted) {
+        if (data['found'] == true && data['gifUrl'] != null && mounted) {
           setState(() {
-            _offlineBytes = null;
-            _onlineUrls = [
-              '${AppConfig.serverBaseUrl}${frames[0]}',
-              '${AppConfig.serverBaseUrl}${frames[1]}',
-            ];
+            _onlineGifUrl = data['gifUrl'].toString();
             _todaySaved = savedToday;
             _loading = false;
           });
@@ -275,6 +253,7 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
 
     if (mounted) {
       setState(() {
+        _notFound = true;
         _todaySaved = savedToday;
         _loading = false;
       });
@@ -283,57 +262,93 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return Container(
+        height: 90,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: bmSurfaceColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: BMColors.neonCyan.withOpacity(0.3)),
+        ),
+        child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
+
+    if (_notFound || (_offlineGif == null && _onlineGifUrl == null)) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: bmSurfaceColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: BMColors.neonCyan.withOpacity(0.35)),
+        ),
+        child: Row(
+          children: [
+            const Text('🔍', style: TextStyle(fontSize: 16)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'برای این حرکت خاص انیمیشن موجود نیست، توی گوگل سرچ کن',
+                style: TextStyle(
+                  fontSize: 11.8,
+                  fontWeight: FontWeight.w700,
+                  color: bmTextSubColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
         Container(
-          height: 175,
+          height: 185,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.35),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: BMColors.neonCyan.withOpacity(0.35)),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: BMColors.neonCyan.withOpacity(0.5), width: 1.5),
           ),
           clipBehavior: Clip.antiAlias,
-          child: _loading
-              ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-              : (_offlineBytes != null && _offlineBytes!.length >= 2)
-                  ? Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.memory(
-                          _offlineBytes![_frameIdx],
-                          fit: BoxFit.contain,
-                          gaplessPlayback: true,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _offlineGif != null
+                  ? Image.memory(_offlineGif!, fit: BoxFit.contain, gaplessPlayback: true)
+                  : Image.network(
+                      _onlineGifUrl!,
+                      fit: BoxFit.contain,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Text(
+                          'برای این حرکت خاص انیمیشن موجود نیست، توی گوگل سرچ کن',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12, color: Colors.black87),
                         ),
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.black54,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              'آفلاین ⚡',
-                              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: BMColors.neonGreen),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : (_onlineUrls != null && _onlineUrls!.length >= 2)
-                      ? Image.network(
-                          _onlineUrls![_frameIdx],
-                          fit: BoxFit.contain,
-                          gaplessPlayback: true,
-                          errorBuilder: (_, __, ___) => const Center(
-                            child: Text('🎬 پیش‌نمایش حرکت در حال بارگذاری...', style: TextStyle(fontSize: 12)),
-                          ),
-                        )
-                      : const Center(
-                          child: Text('🏋️‍♂️ راهنمای تصویری حرکت', style: TextStyle(fontSize: 12)),
-                        ),
+                      ),
+                    ),
+              if (_offlineGif != null)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.black87,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'آفلاین ⚡',
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: BMColors.neonGreen),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         SizedBox(
@@ -357,7 +372,7 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
                       if (ok) {
                         _initMedia();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('همه‌ی حرکات امروز برای حالت آفلاین دانلود شد! ⚡📥')),
+                          const SnackBar(content: Text('همه‌ی انیمیشن‌های امروز برای حالت آفلاین (تا ۳ روز) دانلود شد! ⚡📥')),
                         );
                       }
                     }
@@ -367,8 +382,8 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
                 : Icon(_todaySaved ? Icons.offline_pin_rounded : Icons.download_for_offline_outlined, size: 18),
             label: Text(
               _downloadingAll
-                  ? 'در حال دانلود حرکات امروز...'
-                  : (_todaySaved ? 'حرکات امروز آفلاین ذخیره شد ✅ (فردا خودکار پاک می‌شه)' : 'دانلود حرکات امروز برای حالت آفلاین (اختیاری) ⬇️'),
+                  ? 'در حال دانلود انیمیشن‌های امروز...'
+                  : (_todaySaved ? 'انیمیشن‌های امروز آفلاین ذخیره شد ✅ (پاکسازی خودکار بعد از ۳ روز)' : 'دانلود انیمیشن‌های امروز برای حالت آفلاین ⬇️'),
               style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
             ),
           ),
@@ -9826,31 +9841,10 @@ class _WorkoutAndLivePlayerTabState extends State<WorkoutAndLivePlayerTab> {
                 style: TextStyle(fontSize: 12.5, color: bmTextSubColor),
               ),
               const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: bmSurfaceColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: BMColors.neonCyan.withOpacity(0.35)),
-                ),
-                child: Row(
-                  children: [
-                    const Text('🔍', style: TextStyle(fontSize: 16)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'میتونی اسم تمرین رو توی گوگل سرچ کنی و ببینی چطوری انجام میشه',
-                        style: TextStyle(
-                          fontSize: 11.8,
-                          fontWeight: FontWeight.w700,
-                          color: bmTextSubColor,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              BmExerciseDemoBox(
+                exerciseName: bmExStr(safeIdx, 'title', activeStep.name),
+                muscleGroup: bmExStr(safeIdx, 'muscle', activeStep.muscleGroup),
+                allTodayNames: List.generate(steps.length, (i) => bmExStr(i, 'title', steps[i].name)),
               ),
               const SizedBox(height: 12),
               Row(
