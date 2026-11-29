@@ -1,55 +1,23 @@
 with open('lib/main.dart', 'r', encoding='utf-8') as f:
     m = f.read()
 
-# 1. خاکستری و مشخص کردن دکمه‌ی روزهای استراحت در نوار روزهای هفته
-old_chip = """                  selectedColor: isRest ? BMColors.electricBlue : BMColors.neonCyan,
-                  label: Text(
-                    isRest ? '$dName 😴' : '$dName 💪',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      color: isSel ? Colors.black : bmTextColor,
-                    ),
-                  ),"""
+cond = "if (!(bmAiWeeklyWorkouts.isNotEmpty && (bmAiWeeklyWorkouts[bmWorkoutWeekDays[bmSelectedWorkoutDayIdx.clamp(0, 6)]]?['is_rest'] ?? true) == true)) "
 
-new_chip = """                  selectedColor: isRest ? Colors.grey.shade700 : BMColors.neonCyan,
-                  backgroundColor: isRest ? Colors.grey.withOpacity(0.16) : null,
-                  label: Text(
-                    isRest ? '$dName (استراحت) 😴' : '$dName 💪',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 11.5,
-                      color: isSel ? (isRest ? Colors.white : Colors.black) : (isRest ? bmTextMutedColor : bmTextColor),
-                    ),
-                  ),"""
+pos = m.find("bmExStr(safeIdx, 'title', activeStep.name)")
+assert pos != -1, "❌ کارت تمرین پیدا نشد!"
 
-assert old_chip in m, "❌ الگوی ChoiceChip روزهای هفته پیدا نشد!"
-m = m.replace(old_chip, new_chip, 1)
+# پیدا کردن شروع دقیقِ Container کارتِ تمرین (قبل از phaseTitle)
+pt_pos = m.rfind("activeStep.phaseTitle", 0, pos)
+assert pt_pos != -1, "❌ phaseTitle داخل کارت پیدا نشد!"
 
-# 2. بستن کاملِ باشگاه زنده (فازها و حرکات) در روزهای استراحت
-old_gym_col = """Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => setState(() => _previewPhase = (_previewPhase == 'warmup') ? null : 'warmup'),"""
+card_start = m.rfind("Container(", 0, pt_pos)
+assert card_start != -1, "❌ شروع Container کارت پیدا نشد!"
 
-new_gym_col = """if (!(bmAiWeeklyWorkouts.isNotEmpty && (bmAiWeeklyWorkouts[bmWorkoutWeekDays[bmSelectedWorkoutDayIdx.clamp(0, 6)]]?['is_rest'] ?? true) == true)) Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => setState(() => _previewPhase = (_previewPhase == 'warmup') ? null : 'warmup'),"""
-
-assert old_gym_col in m, "❌ الگوی شروع باشگاه زنده پیدا نشد!"
-m = m.replace(old_gym_col, new_gym_col, 1)
-
-with open('lib/main.dart', 'w', encoding='utf-8') as f:
-    f.write(m)
-print("✅ باگ روز استراحت توی باشگاه زنده کاملاً فیکس شد! 🎉")
+# اگه قبلاً شرط رو نذاشته باشیم، الان می‌ذاریمش
+if cond not in m[card_start - 180 : card_start + 10]:
+    m = m[:card_start] + cond + m[card_start:]
+    with open('lib/main.dart', 'w', encoding='utf-8') as f:
+        f.write(m)
+    print("✅ کارتِ تمرین توی روزهای استراحت کاملاً مخفی شد! 🎉")
+else:
+    print("ℹ️ شرط از قبل روی کارت اعمال شده بود.")
