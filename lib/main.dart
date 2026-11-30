@@ -6746,12 +6746,12 @@ class _EditableBodyProfileFormWidgetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '📜 قوانین خودمونی بادی‌مود (فقط ۶ تاست!)',
+                  '📜 قوانین خودمونی بادی‌مود (فقط ۷ تاست!)',
                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: BMColors.neonCyan),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'رفیق من خودم هیچوقت قوانین رو نمی‌خوندم 🤣 و به تو هم حق میدم 😂\nاما اینا هم خیلی مهمه و هم کمه و وقتتو نمی‌گیره؛ فقط همین ۶ تاست که اسکرول کنی می‌بینی 👇',
+                  'رفیق من خودم هیچوقت قوانین رو نمی‌خوندم 🤣 و به تو هم حق میدم 😂\nاما اینا هم خیلی مهمه و هم کمه و وقتتو نمی‌گیره؛ فقط همین ۷ تاست که اسکرول کنی می‌بینی 👇',
                   style: TextStyle(fontSize: 12.5, height: 1.55, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 10),
@@ -6761,7 +6761,8 @@ class _EditableBodyProfileFormWidgetState
                   '۳. اطلاعاتت رو درست و کامل بگو ✍️ برنامه‌هات دقیقاً رو حساب اطلاعاتی چیده می‌شه که اینجا می‌نویسی (به‌خصوص اطلاعات شخصی‌تر و حساسیت‌هایی که به هوش مصنوعی می‌گی). با اینکه دکتر نیستم ولی پیشنهاداتی که می‌گم براساس خود تو شخصی‌سازی می‌شه؛ اگه اطلاعات واقعی خودتو ندی یا کم‌کاری کنی و ناقص بگی ممکنه پیشنهاد هوش مصنوعی نتیجه برعکس داشته باشه یا حتی خدای نکرده ممکنه بهت آسیب بزنه!\n\n'
                   '۴. کلک و تقلب ممنوع! 🕵️‍♂️ رو هر گوشی فقط ۲ تا اکانت (یکی گوگل، یکی شماره موبایل) می‌تونی بسازی. اگه بخوای به خودت کد دعوت بزنی یا از نسخه‌های غیررسمی بیرون بازار و مایکت استفاده کنی، سیستم مچتو می‌گیره و حسابت قفل می‌شه 😉\n\n'
                   '۵. خریدا دست بازار و مایکته 💳 همه‌ی پرداخت‌های اشتراک و حمایت مالی فقط از درگاه رسمی کافه‌بازار و مایکت انجام می‌شه و پیگیری یا برگشت پولش هم با قوانین همون مارکت‌هاست.\n\n'
-                  '۶. اطلاعاتت کاملاً محرمانه‌ست و فقط برای ساخت برنامه‌ی اختصاصی خودت و ذخیره شدن حسابت استفاده می‌شه 🔒',
+                  '۶. اطلاعاتت کاملاً محرمانه‌ست و فقط برای ساخت برنامه‌ی اختصاصی خودت و ذخیره شدن حسابت استفاده می‌شه 🔒\n\n'
+                  '۷. رفیق بادی‌مود دستیار هوشمند توئه و مثل همه هوش مصنوعی‌های دنیا ممکنه اشتباه کنه 🤖⚠️',
                   style: TextStyle(fontSize: 12, height: 1.65),
                 ),
                 const Divider(height: 22),
@@ -6868,7 +6869,7 @@ class _EditableBodyProfileFormWidgetState
                 }
                 if (_rulesQuizQ1 != false || _rulesQuizQ2 != true) {
                   setState(() {
-                    _rulesQuizError = 'ای کلک! قوانین رو نخوندی فقط یه چیزی زدی 🤣 یه بار دیگه بند ۱ تا ۶ رو بخون بعد جواب درست رو انتخاب کن!';
+                    _rulesQuizError = 'ای کلک! قوانین رو نخوندی فقط یه چیزی زدی 🤣 یه بار دیگه بند ۱ تا ۷ رو بخون بعد جواب درست رو انتخاب کن!';
                   });
                   return;
                 }
@@ -9261,7 +9262,7 @@ class WeeklyMealPlanTab extends StatelessWidget {
                         children: [
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
-                            onTap: () => _bmHandleMealVote(mCtx, fKey, 1, widget.onNavigateTab),
+                            onTap: () => _bmHandleMealVote(mCtx, fKey, 1, onNavigateTab),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
@@ -9294,7 +9295,7 @@ class WeeklyMealPlanTab extends StatelessWidget {
                           const SizedBox(width: 8),
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
-                            onTap: () => _bmHandleMealVote(mCtx, fKey, -1, widget.onNavigateTab),
+                            onTap: () => _bmHandleMealVote(mCtx, fKey, -1, onNavigateTab),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
@@ -11147,6 +11148,60 @@ class _ProfileAndBillingTabState extends State<ProfileAndBillingTab> {
             ),
           ),
         ],
+        if (c.profile.isLoggedIn) ...[
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEF4444).withOpacity(0.08),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.55)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 22),
+                    SizedBox(width: 8),
+                    Text(
+                      '⚠️ منطقه خطر',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                        color: Color(0xFFEF4444),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'حذف کامل حساب کاربری باعث پاک شدن تمام اطلاعات، برنامه‌ها و سوابق شما از سرور می‌شود (با مهلت ۳۰ روزه برای پشیمانی).',
+                  style: TextStyle(fontSize: 12, color: bmTextSubColor, height: 1.5),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFEF4444),
+                      side: const BorderSide(color: Color(0xFFEF4444)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: () => _bmShowDeleteAccountDialog(context, c),
+                    icon: const Icon(Icons.delete_forever_rounded, size: 20),
+                    label: const Text(
+                      'حذف کامل حساب کاربری',
+                      style: TextStyle(fontWeight: FontWeight.w900),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
       ],
     );
   }
@@ -11180,6 +11235,130 @@ class _ProfileAndBillingTabState extends State<ProfileAndBillingTab> {
   }
 }
 
+
+Future<void> _bmShowDeleteAccountDialog(BuildContext context, dynamic c) async {
+  final confirmCtrl = TextEditingController();
+  bool isDeleting = false;
+  const requiredPhrase = 'من تایید میکنم که میخام حسابمو حذف کنم';
+
+  String norm(String s) => s
+      .replaceAll('ي', 'ی')
+      .replaceAll('ك', 'ک')
+      .replaceAll('\u200c', ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  await showDialog(
+    context: context,
+    builder: (dCtx) => StatefulBuilder(
+      builder: (dCtx, setSt) {
+        final isMatch = norm(confirmCtrl.text) == norm(requiredPhrase);
+        return AlertDialog(
+          backgroundColor: Theme.of(dCtx).cardColor,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Row(
+            children: [
+              Icon(Icons.delete_forever_rounded, color: Color(0xFFEF4444)),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'حذف کامل حساب کاربری ⚠️',
+                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Color(0xFFEF4444)),
+                ),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.4)),
+                  ),
+                  child: const Text(
+                    'رفیق اگه حسابتو حذف کنی تمام اطلاعاتت از سرور پاک میشه و هیچ راه برگشتی نداره اما اگه تا یک ماه دوباره وارد بشی حذف حساب لغو میشه.\nدرضمن اگه پرداختی هم انجام دادی اونم حذف میشه!',
+                    style: TextStyle(fontSize: 12.5, height: 1.6, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'برای تایید، دقیقاً عبارت زیر رو تایپ کن:',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                const SelectableText(
+                  requiredPhrase,
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: Color(0xFFEF4444)),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: confirmCtrl,
+                  onChanged: (_) => setSt(() {}),
+                  decoration: InputDecoration(
+                    hintText: requiredPhrase,
+                    hintStyle: const TextStyle(fontSize: 11.5),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: isDeleting ? null : () => Navigator.pop(dCtx),
+              child: const Text('پشیمون شدم'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFEF4444),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: (!isMatch || isDeleting)
+                  ? null
+                  : () async {
+                      setSt(() => isDeleting = true);
+                      try {
+                        final uid = (c.profile.email.toString().isNotEmpty
+                                ? c.profile.email
+                                : c.profile.phone)
+                            .toString()
+                            .trim();
+                        await http.post(
+                          Uri.parse('https://bodymod-api.workers.dev/api/account/delete-request'),
+                          headers: {
+                            'Content-Type': 'application/json',
+                            if (uid.isNotEmpty) 'X-User-ID': uid,
+                          },
+                          body: jsonEncode({'confirm': true}),
+                        );
+                        if (dCtx.mounted) Navigator.pop(dCtx);
+                        await c.signOutAccount();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              duration: Duration(seconds: 10),
+                              backgroundColor: Color(0xFFEF4444),
+                              content: Text('حسابت برای حذف در ۳۰ روز آینده زمان‌بندی شد. اگه تا ۱ ماه دوباره وارد بشی، حذفش لغو میشه! ⏳'),
+                            ),
+                          );
+                        }
+                      } catch (_) {
+                        setSt(() => isDeleting = false);
+                      }
+                    },
+              child: Text(isDeleting ? 'در حال ثبت...' : 'تایید و حذف حساب'),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
 
 // ============================================================================
 // 👑 اتاق فرماندهی محرمانه مدیرعامل بادی‌مود (قفل دو‌لایه سرور + ۴ تب گرافیکی)
