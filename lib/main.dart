@@ -10269,7 +10269,7 @@ class _BodyAndAiCoachTabState extends State<BodyAndAiCoachTab> {
                   ),
                   IconButton(
                     tooltip: 'تمام صفحه',
-                    icon: const Icon(Icons.fullscreen_rounded, color: BMColors.neonCyan, size: 24),
+                    icon: Icon(Icons.fullscreen_rounded, color: BMColors.neonCyan, size: 24),
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -12143,7 +12143,7 @@ class _BmFullScreenChatPage extends StatelessWidget {
           actions: [
             IconButton(
               tooltip: 'خروج از تمام صفحه',
-              icon: const Icon(Icons.fullscreen_exit_rounded, color: BMColors.neonCyan, size: 26),
+              icon: Icon(Icons.fullscreen_exit_rounded, color: BMColors.neonCyan, size: 26),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],
