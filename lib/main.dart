@@ -5037,6 +5037,7 @@ class BodyModController extends ChangeNotifier {
         if (data['quotas'] != null) {
           _applyQuotasFromResponse(data['quotas']);
         } else if (res.statusCode == 200 && !profile.isAdmin) {
+          bmMaybeShowRatingPopup();
           remainingCoachAnalysisQuota = 0;
         }
         if (res.statusCode == 200) {
@@ -5547,6 +5548,7 @@ class BodyModController extends ChangeNotifier {
 
       final rawBody = utf8.decode(response.bodyBytes);
       if (response.statusCode == 200) {
+        bmMaybeShowRatingPopup();
         final data = jsonDecode(rawBody);
         if (data is Map<String, dynamic>) {
           _applyQuotasFromResponse(data['quotas']);
@@ -5648,6 +5650,7 @@ class BodyModController extends ChangeNotifier {
           .timeout(const Duration(seconds: 45));
 
       if (res.statusCode == 200) {
+        bmMaybeShowRatingPopup();
         final data = jsonDecode(utf8.decode(res.bodyBytes));
         if (data is Map<String, dynamic>) {
           _applyQuotasFromResponse(data['quotas']);
@@ -5770,6 +5773,7 @@ class BodyModController extends ChangeNotifier {
 
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode == 200 && decoded is Map<String, dynamic>) {
+        bmMaybeShowRatingPopup();
         aiReply = (decoded['reply'] ?? decoded['text'] ?? '').toString();
         _applyQuotasFromResponse(decoded['quotas']);
 
@@ -6913,6 +6917,7 @@ class BodyModApp extends StatelessWidget {
       builder: (context, _) {
         bmIsDarkTheme = controller.isDarkMode;
         return MaterialApp(
+          navigatorKey: bmNavigatorKey,
           title: AppConfig.appName,
           debugShowCheckedModeBanner: false,
           theme: BMTheme.light(),
@@ -11852,3 +11857,92 @@ class _CeoCommandCenterPageState extends State<CeoCommandCenterPage> {
     );
   }
 }
+
+
+// ================= RATING POPUP (AUTO-INJECTED) =================
+final GlobalKey<NavigatorState> bmNavigatorKey = GlobalKey<NavigatorState>();
+bool _bmRateDialogOpen = false;
+
+Future<void> bmMaybeShowRatingPopup() async {
+  if (_bmRateDialogOpen) return;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('bm_rate_done_v1') == true) return;
+
+    final int count = prefs.getInt('bm_rate_count_v1') ?? 0;
+    final int lastMs = prefs.getInt('bm_rate_last_ms_v1') ?? 0;
+    final int nowMs = DateTime.now().millisecondsSinceEpoch;
+
+    // 1 بار اول + 4 هفته (هر 7 روز) + 5 ماه (هر 30 روز) = مجموعاً 10 بار در 6 ماه
+    if (count >= 10) return;
+    if (count > 0) {
+      final int waitDays = (count <= 4) ? 7 : 30;
+      if (nowMs - lastMs < waitDays * 86400000) return;
+    }
+
+    _bmRateDialogOpen = true;
+    await Future.delayed(const Duration(seconds: 2));
+
+    final ctx = bmNavigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) {
+      _bmRateDialogOpen = false;
+      return;
+    }
+
+    await prefs.setInt('bm_rate_count_v1', count + 1);
+    await prefs.setInt('bm_rate_last_ms_v1', DateTime.now().millisecondsSinceEpoch);
+
+    const String flavor = String.fromEnvironment('STORE_FLAVOR', defaultValue: 'bazaar');
+    final bool isMyket = flavor.toLowerCase() == 'myket';
+    final String storeName = isMyket ? 'مایکت' : 'بازار';
+    final String storeUrl = isMyket
+        ? 'https://myket.ir/app/ir.matinmohammadi.bodymod'
+        : 'https://cafebazaar.ir/app/ir.matinmohammadi.bodymod';
+
+    await showDialog(
+      context: ctx,
+      barrierDismissible: true,
+      builder: (dCtx) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: const Text(
+              'نظرت بادی‌مود رو می‌سازه! ⭐️🚀',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+            ),
+            content: Text(
+              'بادی‌مود با کلی عشق و زحمت ساخته شده، اما تا وقتی تو نظر ندی، بادی‌مود بهتر نمی‌شه! 💪\n\n'
+              'من با آغوش باز منتظر تمام پیشنهادها و انتقادهای تو هستم. فقط ۱۰ ثانیه وقت بذار و با ثبت امتیاز و یه نظر کوتاه توی $storeName، هم از ما حمایت کن و هم کمک کن بادی‌مود رو هر روز خفن‌تر کنیم! ❤️✨',
+              style: const TextStyle(height: 1.6, fontSize: 14),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dCtx).pop(),
+                child: const Text('بعداً'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () async {
+                  await prefs.setBool('bm_rate_done_v1', true);
+                  if (dCtx.mounted) Navigator.of(dCtx).pop();
+                  await launchUrl(
+                    Uri.parse(storeUrl),
+                    mode: LaunchMode.externalApplication,
+                  );
+                },
+                child: const Text('ثبت امتیاز و نظر ⭐️'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  } catch (_) {
+  } finally {
+    _bmRateDialogOpen = false;
+  }
+}
+// ================================================================
