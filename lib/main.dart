@@ -684,6 +684,7 @@ Future<bool> bmGenerateAiWorkoutPlan(BuildContext context, {VoidCallback? onDone
       }
       return false;
     }
+    bmMaybeShowRatingPopup();
     String rawReply = res.body;
     try {
       final d = jsonDecode(res.body);
