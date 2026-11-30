@@ -372,7 +372,7 @@ class _BmExerciseDemoBoxState extends State<BmExerciseDemoBox> {
                       if (ok) {
                         _initMedia();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('همه‌ی انیمیشن‌های امروز برای حالت آفلاین (تا ۳ روز) دانلود شد! ⚡📥')),
+                          const SnackBar(duration: const Duration(seconds: 10), content: Text('همه‌ی انیمیشن‌های امروز برای حالت آفلاین (تا ۳ روز) دانلود شد! ⚡📥')),
                         );
                       }
                     }
@@ -680,7 +680,7 @@ Future<bool> bmGenerateAiWorkoutPlan(BuildContext context, {VoidCallback? onDone
       bmIsGeneratingWorkout = false;
       if (onDone != null) onDone();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errMsg)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration: const Duration(seconds: 10), content: Text(errMsg)));
       }
       return false;
     }
@@ -739,7 +739,7 @@ Future<bool> bmGenerateAiWorkoutPlan(BuildContext context, {VoidCallback? onDone
           bmIsGeneratingWorkout = false;
           if (onDone != null) onDone();
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('✅ برنامه تمرینی ۷ روزه علمی، کالری‌سوزی و میان‌وعده توسط هوش مصنوعی تنظیم شد! 💪🔥'), backgroundColor: Color(0xFF00C896)));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(duration: const Duration(seconds: 10), content: Text('✅ برنامه تمرینی ۷ روزه علمی، کالری‌سوزی و میان‌وعده توسط هوش مصنوعی تنظیم شد! 💪🔥'), backgroundColor: Color(0xFF00C896)));
           }
           return true;
         }
@@ -749,7 +749,7 @@ Future<bool> bmGenerateAiWorkoutPlan(BuildContext context, {VoidCallback? onDone
   bmIsGeneratingWorkout = false;
   if (onDone != null) onDone();
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('⚠️ رفیق الان ترافیک سرورهای هوش مصنوعی خیلی بالاست! 😅 مشکل از برنامه ما نیست و سهمیه‌ات هم اصلاً کم نشده؛ چند دقیقه دیگه دوباره امتحان کن تا جوابت رو بدم! ❤️🙏'), backgroundColor: Colors.redAccent));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(duration: const Duration(seconds: 10), content: Text('⚠️ رفیق الان ترافیک سرورهای هوش مصنوعی خیلی بالاست! 😅 مشکل از برنامه ما نیست و سهمیه‌ات هم اصلاً کم نشده؛ چند دقیقه دیگه دوباره امتحان کن تا جوابت رو بدم! ❤️🙏'), backgroundColor: Colors.redAccent));
   }
   return false;
 }
@@ -1143,7 +1143,7 @@ Future<void> bmShowChangeContactDialog(BuildContext context) async {
                         if (ctx.mounted) Navigator.pop(ctx);
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text((d['message'] ?? 'با موفقیت ذخیره شد ✅').toString())),
+                            SnackBar(duration: const Duration(seconds: 10), content: Text((d['message'] ?? 'با موفقیت ذخیره شد ✅').toString())),
                           );
                         }
                       } else {
@@ -1208,7 +1208,7 @@ Future<void> bmSyncBetaCountdown({BuildContext? context, VoidCallback? onUpdated
         }
         await prefs.setInt('bm_beta_sold_v1', bmBetaSold);
         if (d['welcomeGrantedNow'] == true && context != null && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('🎁 ایول! به خاطر ثبت‌نامت در بادی‌مود، ۱ روز اشتراک VIP رایگان برات فعال شد تا همه امکانات رو تست کنی! 🔥💪'), backgroundColor: Color(0xFF00C896), duration: Duration(seconds: 5)));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('🎁 ایول! به خاطر ثبت‌نامت در بادی‌مود، ۱ روز اشتراک VIP رایگان برات فعال شد تا همه امکانات رو تست کنی! 🔥💪'), backgroundColor: Color(0xFF00C896), duration: Duration(seconds: 10)));
         }
         if (bmForceUpdateRequired && context != null && context.mounted) {
           bmShowForceUpdateModalIfNeeded(context);
@@ -1222,7 +1222,7 @@ Future<void> bmSyncBetaCountdown({BuildContext? context, VoidCallback? onUpdated
 Future<void> bmSubmitFriendReferralCode(BuildContext context, VoidCallback onRefresh) async {
   final rawCode = bmRefInputCtrl.text.trim();
   if (rawCode.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('رفیق اول کد معرف دوستت رو وارد کن! ✍️')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(duration: const Duration(seconds: 10), content: Text('رفیق اول کد معرف دوستت رو وارد کن! ✍️')));
     return;
   }
   bmRefSubmitting = true;
@@ -1281,16 +1281,16 @@ Future<void> bmSubmitFriendReferralCode(BuildContext context, VoidCallback onRef
       bmFinalSubPrice = 349300;
       await prefs.setString('bm_applied_ref_code', bmAppliedRefCode);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((d['message'] ?? 'تبریک! ۳۰٪ تخفیف فاز بتا برات فعال شد! 🎉').toString()), backgroundColor: const Color(0xFF00C896)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration: const Duration(seconds: 10), content: Text((d['message'] ?? 'تبریک! ۳۰٪ تخفیف فاز بتا برات فعال شد! 🎉').toString()), backgroundColor: const Color(0xFF00C896)));
       }
     } else {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text((d['error'] ?? 'کد معرف نامعتبره رفیق!').toString()), backgroundColor: Colors.redAccent));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration: const Duration(seconds: 10), content: Text((d['error'] ?? 'کد معرف نامعتبره رفیق!').toString()), backgroundColor: Colors.redAccent));
       }
     }
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطا در ارتباط با سرور کلودفلر! اینترنتت رو چک کن رفیق.'), backgroundColor: Colors.redAccent));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(duration: const Duration(seconds: 10), content: Text('خطا در ارتباط با سرور کلودفلر! اینترنتت رو چک کن رفیق.'), backgroundColor: Colors.redAccent));
     }
   }
   bmRefSubmitting = false;
@@ -1391,7 +1391,7 @@ Widget bmBuildBetaCountdownBanner(VoidCallback onRefresh) {
                       onPressed: () {
                         final inviteMsg = 'رفیق بیا توی برنامه بادی‌مود (مربی هوشمند بدنسازی و تغذیه)! 💪🔥\nبه محض ورود ۱ روز اشتراک رایگان می‌گیری و موقع خرید اشتراک هم این کد دعوت (آیدی اکانت من) رو داخل برنامه بزن تا ۳۰٪ تخفیف بگیری (۳۴۹,۳۰۰ تومن به جای ۴۹۹,۰۰۰ تومن)! 🚀\n\nکد دعوت من (روش بزن تا کپی بشه 👇):\n`$myCode`';
                         Clipboard.setData(ClipboardData(text: inviteMsg));
-                        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('✅ کد دعوت اختصاصیت کپی شد! بفرست برای رفیقت 🤝🔥'), backgroundColor: Color(0xFF00C896)));
+                        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(duration: const Duration(seconds: 10), content: Text('✅ کد دعوت اختصاصیت کپی شد! بفرست برای رفیقت 🤝🔥'), backgroundColor: Color(0xFF00C896)));
                       },
                       icon: const Icon(Icons.copy_rounded, size: 15, color: Colors.black),
                       label: const Text('کپی کد دعوت 👆', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black)),
@@ -1458,7 +1458,7 @@ bool bmTryAcquireAiCooldown(BuildContext? context) {
   if (bmAiCooldownSec.value > 0) {
     if (context != null && context.mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration: const Duration(seconds: 10), 
         content: ValueListenableBuilder<int>(
           valueListenable: bmAiCooldownSec,
           builder: (_, sec, __) => Text(sec > 0 ? '⏳ رفیق برای جلوگیری از فشار به سرور، $sec ثانیه صبر کن... ($sec تا ۰)' : '✅ الان می‌تونی دوباره بفرستی رفیق! 🚀'),
@@ -1678,6 +1678,7 @@ class BMColors {
 class BMTheme {
   static ThemeData dark() {
     return ThemeData(
+      snackBarTheme: const SnackBarThemeData(showCloseIcon: true, closeIconColor: Colors.white),
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: const Color(0xFF0B0F17),
@@ -1726,6 +1727,7 @@ class BMTheme {
 
   static ThemeData light() {
     return ThemeData(
+      snackBarTheme: const SnackBarThemeData(showCloseIcon: true, closeIconColor: Colors.white),
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: const Color(0xFFF1F5F9),
@@ -1865,7 +1867,7 @@ class BodyModTopChannelBanner extends StatelessWidget {
                   );
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    const SnackBar(duration: const Duration(seconds: 10), 
                       content: Text(
                         'آیدی کانال (@bodymod_channel) کپی شد رفیق! 📋✅',
                       ),
@@ -4534,7 +4536,7 @@ class BodyModController extends ChangeNotifier {
           await triggerImmediateWelcomeNotification();
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              const SnackBar(duration: const Duration(seconds: 10), 
                 content: Text('🔔 سیستم اطلاع‌رسانی بادی‌مود با موفقیت فعال شد رفیق! 🔥'),
               ),
             );
@@ -4582,7 +4584,7 @@ class BodyModController extends ChangeNotifier {
       if (hasExisting) {
         // اگر کلودفلر از قبل فرم این جیمیل/شماره رو داشت، پاپ‌آپ فرم باز نمیشه و مستقیم میره صفحه اول!
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          const SnackBar(duration: const Duration(seconds: 10), 
             content: Text(
               'خوش برگشتی قهرمان! اطلاعات قبلیت از کلودفلر بازیابی شد 🔥💪',
             ),
@@ -4663,7 +4665,7 @@ class BodyModController extends ChangeNotifier {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          const SnackBar(duration: const Duration(seconds: 10), 
             content: Text('ورود با حساب گوگل انجام نشد؛ اینترنتت رو چک کن و دوباره بزن رفیق! 🔐'),
           ),
         );
@@ -5004,7 +5006,7 @@ class BodyModController extends ChangeNotifier {
     if (!profile.isAdmin && remainingCoachAnalysisQuota <= 0) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('سهمیه‌ت تموم شده رفیق 😉 (هفته‌ای ۱ بار)')),
+          const SnackBar(duration: const Duration(seconds: 10), content: Text('سهمیه‌ت تموم شده رفیق 😉 (هفته‌ای ۱ بار)')),
         );
       }
       return null;
@@ -5049,14 +5051,14 @@ class BodyModController extends ChangeNotifier {
         } else {
           final err = (data['error'] ?? 'سهمیه‌ت تموم شده رفیق 😉').toString();
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration: const Duration(seconds: 10), content: Text(err)));
           }
         }
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('خطا در ارتباط با هوش مصنوعی؛ تغییراتت ولی ذخیره شد! 📡')),
+          const SnackBar(duration: const Duration(seconds: 10), content: Text('خطا در ارتباط با هوش مصنوعی؛ تغییراتت ولی ذخیره شد! 📡')),
         );
       }
     }
@@ -5317,7 +5319,7 @@ class BodyModController extends ChangeNotifier {
 
     if (!profile.canPurchaseOrRenewSubscription) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        SnackBar(duration: const Duration(seconds: 10), 
           content: Text(
             'رفیق هنوز ${profile.subscriptionDaysRemaining} روز از اشتراکت باقی مونده! تمدید اشتراک فقط وقتی ۳ روز یا کمتر از اشتراکت باقی مونده باشه باز می‌شه و روزهای باقی‌مانده هم روی ۳۰ روز جدیدت جمع می‌شه 😍⏳',
           ),
@@ -5370,7 +5372,7 @@ class BodyModController extends ChangeNotifier {
           notifyListeners();
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
+              SnackBar(duration: const Duration(seconds: 10), 
                 content: Text(
                   (data['message'] ?? 'اشتراک ۱ ماهه با موفقیت فعال شد! 🔥💎')
                       .toString(),
@@ -5477,7 +5479,7 @@ class BodyModController extends ChangeNotifier {
           notifyListeners();
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
+              SnackBar(duration: const Duration(seconds: 10), 
                 content: Text(
                   (data['message'] ?? 'دمت گرم بابت حمایتت رفیق! ❤️🔥')
                       .toString(),
@@ -5497,7 +5499,7 @@ class BodyModController extends ChangeNotifier {
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        SnackBar(duration: const Duration(seconds: 10), 
           content: Text(
             'درخواست پرداخت مصرفی (چندباره) برای «$label» (کد محصول: $sku) به درگاه بازار/مایکت ارسال شد! ❤️🚀',
           ),
@@ -5517,7 +5519,7 @@ class BodyModController extends ChangeNotifier {
   }) async {
     if (aiLockStage != 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        const SnackBar(duration: const Duration(seconds: 10), 
           content: Text(
             'رفیق اول قفل ۳ مرحله‌ای هوش مصنوعی (ورود ⬅️ فرم مشخصات ⬅️ اشتراک) رو باز کن! 🔐✨',
           ),
@@ -5596,13 +5598,13 @@ class BodyModController extends ChangeNotifier {
           }
         } catch (_) {}
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errMsg)));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration: const Duration(seconds: 10), content: Text(errMsg)));
         }
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          const SnackBar(duration: const Duration(seconds: 10), 
             content: Text('پاسخی از هوش مصنوعی نرسید (احتمالاً اینترنت کند بود) — یه بار دیگه امتحان کن! 🌐'),
           ),
         );
@@ -5618,7 +5620,7 @@ class BodyModController extends ChangeNotifier {
   Future<bool> requestAiWeeklyMealPlan(BuildContext context) async {
     if (aiLockStage != 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        const SnackBar(duration: const Duration(seconds: 10), 
           content: Text(
             'رفیق برای دریافت برنامه غذایی از هوش مصنوعی، اول قفل ۳ مرحله‌ای (ورود ⬅️ فرم ⬅️ اشتراک) رو تکمیل کن! 🔐🔥',
           ),
@@ -5685,7 +5687,7 @@ class BodyModController extends ChangeNotifier {
           }
         } catch (_) {}
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errMsg)));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(duration: const Duration(seconds: 10), content: Text(errMsg)));
         }
         isLoadingAi = false;
         notifyListeners();
@@ -5698,7 +5700,7 @@ class BodyModController extends ChangeNotifier {
       notifyListeners();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          const SnackBar(duration: const Duration(seconds: 10), 
             content: Text('رفیق الان ترافیک سرورهای هوش مصنوعی خیلی بالاست! 😅 مشکل از برنامه ما نیست و سهمیه‌ات هم اصلاً کم نشده؛ چند دقیقه دیگه دوباره امتحان کن تا جوابت رو بدم! ❤️🙏'),
             backgroundColor: Colors.redAccent,
           ),
@@ -5723,7 +5725,7 @@ class BodyModController extends ChangeNotifier {
 
     if (aiLockStage != 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        const SnackBar(duration: const Duration(seconds: 10), 
           content: Text(
             'رفیق برای گفتگو با مربی هوشمند، اول قفل ۳ مرحله‌ای رو باز کن! 🔐✨',
           ),
@@ -5780,9 +5782,23 @@ class BodyModController extends ChangeNotifier {
 
         // اگر ایجنت کلودفلر تعداد لیوان‌های آب یا پروفایل را تغییر داد، اعمالش کن!
         final actions = decoded['actions_applied'];
-        if (actions is Map<String, dynamic> &&
-            actions['waterGoalGlasses'] != null) {
-          targetWaterGlasses = (actions['waterGoalGlasses'] as num).toInt();
+        if (actions is Map<String, dynamic>) {
+          if (actions['waterGoalGlasses'] != null) {
+            targetWaterGlasses = (actions['waterGoalGlasses'] as num).toInt();
+          }
+          if (actions.containsKey('aiCoachMemory') && actions['aiCoachMemory'] != null) {
+            final newMem = actions['aiCoachMemory'].toString();
+            profile.aiCoachMemory = newMem;
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  duration: Duration(seconds: 10),
+                  content: Text('🧠 حافظه هوش مصنوعی با موفقیت در پروفایلت به‌روزرسانی شد! ✅'),
+                  backgroundColor: Color(0xFF00C896),
+                ),
+              );
+            }
+          }
         }
       } else if (decoded is Map<String, dynamic> &&
           decoded['message'] != null) {
@@ -6839,7 +6855,7 @@ class _EditableBodyProfileFormWidgetState
               final twVal = double.tryParse(_targetWeightCtrl.text.trim());
               if (hVal == null || hVal < 80 || wVal == null || wVal < 25 || twVal == null || twVal < 25) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('رفیق اول قد، وزن فعلی و وزن هدفت رو دقیق وارد کن! ✍️')),
+                  const SnackBar(duration: const Duration(seconds: 10), content: Text('رفیق اول قد، وزن فعلی و وزن هدفت رو دقیق وارد کن! ✍️')),
                 );
                 return;
               }
@@ -6879,7 +6895,7 @@ class _EditableBodyProfileFormWidgetState
               ); bmGlobalEquipment = _selectedWorkoutPlace.toString();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  const SnackBar(duration: const Duration(seconds: 10), 
                     content: Text(
                       'مشخصات و حافظه مربی با موفقیت در کلودفلر ذخیره شد! 🔥✅',
                     ),
@@ -7300,7 +7316,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void _showInvitedUsersSheet(BuildContext context, BodyModController c) {
     if (!c.profile.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('رفیق اول وارد حسابت شو تا لیست دعوت‌شدگانت رو ببینی! 🔐')),
+        const SnackBar(duration: const Duration(seconds: 10), content: Text('رفیق اول وارد حسابت شو تا لیست دعوت‌شدگانت رو ببینی! 🔐')),
       );
       return;
     }
@@ -7534,7 +7550,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                               'رفیق بیا توی برنامه بادی‌مود (مربی هوشمند بدنسازی و تغذیه)! 💪🔥\nموقع خرید اشتراک این کد دعوت (آیدی اکانت من) رو داخل برنامه وارد کن تا ۳۰٪ تخفیف بگیری (۳۴۹,۳۰۰ تومن به جای ۴۹۹,۰۰۰ تومن)! 🚀\n\nکد دعوت من (روش بزن تا کپی بشه 👇):\n`$myCode`';
                           Clipboard.setData(ClipboardData(text: inviteMsg));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            const SnackBar(duration: const Duration(seconds: 10), 
                               content: Text('✅ کد دعوت اختصاصیت کپی شد! بفرست برای رفیقت 🤝🔥'),
                             ),
                           );
@@ -7858,7 +7874,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
     final c = widget.controller;
     if (c.aiLockStage != 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        const SnackBar(duration: const Duration(seconds: 10), 
           content: Text(
             'رفیق برای آنالیز تصویری غذا با هوش مصنوعی، اول قفل ۳ مرحله‌ای رو باز کن! 🔐📸',
           ),
@@ -8069,7 +8085,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
                       );
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
+                        SnackBar(duration: const Duration(seconds: 10), 
                           content: Text(
                             '${item.emoji} «$qtyStr $chosenUnit ${item.title}» ($finalCal کالری) ثبت شد رفیق! 🔥',
                           ),
@@ -8593,7 +8609,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
                               emoji: '🍽️',
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
+                              SnackBar(duration: const Duration(seconds: 10), 
                                 content: Text('✅ «$title» ($cal کالری) به صورت رایگان ثبت شد!'),
                               ),
                             );
@@ -8924,7 +8940,7 @@ class WeeklyMealPlanTab extends StatelessWidget {
                             final ok = await c.requestAiWeeklyMealPlan(context);
                             if (ok && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                const SnackBar(duration: const Duration(seconds: 10), 
                                   content: Text(
                                     'برنامه غذایی ۷ روزه اختصاصیت ساخته شد! 🔥🥗',
                                   ),
@@ -9021,7 +9037,7 @@ class WeeklyMealPlanTab extends StatelessWidget {
                           final ok = await c.requestAiWeeklyMealPlan(context);
                           if (ok && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              const SnackBar(duration: const Duration(seconds: 10), 
                                 content: Text(
                                   'برنامه غذایی ۷ روزه کاملاً متنوع (شنبه تا جمعه) بر اساس بودجه و اطلاعاتت ساخته شد! 🔥🥗',
                                 ),
@@ -9212,7 +9228,7 @@ class WeeklyMealPlanTab extends StatelessWidget {
                         onPressed: () {
                           c.markMealSlotAsEaten(currentDayName, slotIdx);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            SnackBar(duration: const Duration(seconds: 10), 
                               content: Text(
                                 'نوش جونت رفیق! «${slot.mealType}» به کالری امروزت اضافه شد 🔥😋',
                               ),
@@ -9234,6 +9250,83 @@ class WeeklyMealPlanTab extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  Builder(
+                    builder: (mCtx) {
+                      final fKey = '${slot.mealType}_${slot.title}';
+                      final int vote = _bmMealVotes[fKey] ?? 0;
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => _bmHandleMealVote(mCtx, fKey, 1, widget.onNavigateTab),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: vote == 1 ? const Color(0xFF00C896).withOpacity(0.2) : Colors.white.withOpacity(0.05),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: vote == 1 ? const Color(0xFF00C896) : Colors.white24,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    vote == 1 ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+                                    size: 15,
+                                    color: vote == 1 ? const Color(0xFF00C896) : Colors.grey,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'عالی بود',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: vote == 1 ? const Color(0xFF00C896) : Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => _bmHandleMealVote(mCtx, fKey, -1, widget.onNavigateTab),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: vote == -1 ? Colors.redAccent.withOpacity(0.2) : Colors.white.withOpacity(0.05),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: vote == -1 ? Colors.redAccent : Colors.white24,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    vote == -1 ? Icons.thumb_down_alt_rounded : Icons.thumb_down_alt_outlined,
+                                    size: 15,
+                                    color: vote == -1 ? Colors.redAccent : Colors.grey,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'دوست نداشتم',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: vote == -1 ? Colors.redAccent : Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -9325,7 +9418,7 @@ class _WorkoutAndLivePlayerTabState extends State<WorkoutAndLivePlayerTab> {
           _currentSet = 1;
           widget.controller.markTodayWorkoutCompleted();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            const SnackBar(duration: const Duration(seconds: 10), 
               content: Text(
                 'دمت گرم قهرمان! کل تمرین امروز رو ترکوندی و آتیش استریک ورزشت روشن شد! 🏆🔥💪',
               ),
@@ -10166,9 +10259,29 @@ class _BodyAndAiCoachTabState extends State<BodyAndAiCoachTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '🤖 گفتگو با مربی هوشمند بادی‌مود',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      '🤖 گفتگو با مربی هوشمند بادی‌مود',
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'تمام صفحه',
+                    icon: const Icon(Icons.fullscreen_rounded, color: BMColors.neonCyan, size: 24),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => _BmFullScreenChatPage(
+                            controller: c,
+                            inputCtrl: _chatInputCtrl,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Wrap(
@@ -10264,6 +10377,10 @@ class _BodyAndAiCoachTabState extends State<BodyAndAiCoachTab> {
                   Expanded(
                     child: TextField(
                       controller: _chatInputCtrl,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      minLines: 1,
+                      maxLines: 4,
                       decoration: const InputDecoration(
                         hintText: 'سوال از مربی هوشمند...',
                       ),
@@ -10641,7 +10758,7 @@ class _ProfileAndBillingTabState extends State<ProfileAndBillingTab> {
                       );
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          SnackBar(duration: const Duration(seconds: 10), 
                             content: Text(res['message']?.toString() ?? ''),
                           ),
                         );
@@ -11016,7 +11133,7 @@ class _ProfileAndBillingTabState extends State<ProfileAndBillingTab> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(
                             context,
-                          ).showSnackBar(SnackBar(content: Text(msg)));
+                          ).showSnackBar(SnackBar(duration: const Duration(seconds: 10), content: Text(msg)));
                         }
                       },
                       child: const Text(
@@ -11947,3 +12064,190 @@ Future<void> bmMaybeShowRatingPopup() async {
   }
 }
 // ================================================================
+
+
+// ================= FULLSCREEN CHAT & MEAL FEEDBACK =================
+final Map<String, int> _bmMealVotes = {};
+
+Future<void> _bmHandleMealVote(
+  BuildContext context,
+  String mealKey,
+  int vote,
+  void Function(int)? onNavigateTab,
+) async {
+  _bmMealVotes[mealKey] = (_bmMealVotes[mealKey] == vote) ? 0 : vote;
+  if (_bmMealVotes[mealKey] == 0) return;
+
+  await showDialog(
+    context: context,
+    builder: (dCtx) {
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            vote == 1 ? 'ایول! نوش جونت 😋👍' : 'مرسی که نظرتو گفتی 🙏👎',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          content: const Text(
+            'میتونی دلیلتو توی قسمت چت برام بگی تا هفته بعد در نظر بگیرم البته اجباری نیست 😊💬',
+            style: TextStyle(height: 1.6, fontSize: 14),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dCtx).pop(),
+              child: const Text('باشه'),
+            ),
+            if (onNavigateTab != null)
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: BMColors.neonCyan,
+                  foregroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () {
+                  Navigator.of(dCtx).pop();
+                  onNavigateTab(2);
+                },
+                child: const Text('رفتن به چت 🤖', style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+class _BmFullScreenChatPage extends StatelessWidget {
+  final dynamic controller;
+  final TextEditingController inputCtrl;
+
+  const _BmFullScreenChatPage({
+    required this.controller,
+    required this.inputCtrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color bmTextColor = isDark ? Colors.white : const Color(0xFF0F172A);
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            '🤖 مربی هوشمند بادی‌مود',
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+          ),
+          actions: [
+            IconButton(
+              tooltip: 'خروج از تمام صفحه',
+              icon: const Icon(Icons.fullscreen_exit_rounded, color: BMColors.neonCyan, size: 26),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+        body: AnimatedBuilder(
+          animation: controller,
+          builder: (context, _) {
+            return Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    reverse: true,
+                    padding: const EdgeInsets.all(14),
+                    itemCount: controller.chatMessages.length + (controller.isLoadingAi ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (controller.isLoadingAi && index == 0) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Text('مربی در حال نوشتن... ✍️'),
+                          ),
+                        );
+                      }
+                      final realIdx = controller.isLoadingAi ? index - 1 : index;
+                      final msg = controller.chatMessages[controller.chatMessages.length - 1 - realIdx];
+                      final bool isUser = msg.isUser;
+                      return Align(
+                        alignment: isUser ? Alignment.centerLeft : Alignment.centerRight,
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.84),
+                          decoration: BoxDecoration(
+                            color: isUser
+                                ? BMColors.neonCyan.withOpacity(0.18)
+                                : Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isUser ? BMColors.neonCyan : Theme.of(context).dividerColor,
+                            ),
+                          ),
+                          child: SelectableText(
+                            msg.text,
+                            style: TextStyle(fontSize: 13.5, height: 1.6, color: bmTextColor),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: inputCtrl,
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.newline,
+                            minLines: 1,
+                            maxLines: 5,
+                            decoration: const InputDecoration(
+                              hintText: 'سوال یا پیام برای مربی هوشمند...',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: BMColors.neonCyan,
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+                          ),
+                          onPressed: (controller.isLoadingAi || (!controller.profile.isAdmin && controller.remainingLiteChatQuota <= 0))
+                              ? null
+                              : () {
+                                  final txt = inputCtrl.text.trim();
+                                  if (txt.isEmpty) return;
+                                  inputCtrl.clear();
+                                  controller.sendChatMessageToCoach(context, txt);
+                                },
+                          child: Text(
+                            (!controller.profile.isAdmin && controller.remainingLiteChatQuota <= 0)
+                                ? 'سهمیه تموم شد 😉'
+                                : '🚀 ارسال',
+                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
