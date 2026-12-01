@@ -1463,7 +1463,6 @@ bool bmTryAcquireAiCooldown(BuildContext? context) {
           valueListenable: bmAiCooldownSec,
           builder: (_, sec, __) => Text(sec > 0 ? '⏳ رفیق برای جلوگیری از فشار به سرور، $sec ثانیه صبر کن... ($sec تا ۰)' : '✅ الان می‌تونی دوباره بفرستی رفیق! 🚀'),
         ),
-        duration: const Duration(seconds: 2),
         backgroundColor: const Color(0xFFFBBF24),
       ));
     }
