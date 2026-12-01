@@ -260,13 +260,13 @@ jobs:
           rm -f bodymod.keystore
 
       - name: Upload CafeBazaar APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: BodyMod-CafeBazaar-APK
           path: BodyMod-v2.43.76-CafeBazaar.apk
 
       - name: Publish CafeBazaar Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         if: success()
         with:
           tag_name: v2.43.76-bazaar
