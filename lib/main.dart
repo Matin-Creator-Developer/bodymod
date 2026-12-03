@@ -7862,6 +7862,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
   String _selectedCategory = 'همه 🌟';
   final ImagePicker _picker = ImagePicker();
   Map<String, dynamic>? _lastAiFoodResult;
+  bool _aiFoodEditUsed = false;
 
   @override
   void dispose() {
@@ -7904,7 +7905,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
         base64Image: b64,
       );
       if (res != null && mounted) {
-        setState(() => _lastAiFoodResult = res);
+        setState(() { _lastAiFoodResult = res; _aiFoodEditUsed = false; });
       }
     } catch (_) {}
   }
@@ -8376,7 +8377,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
               TextField(
                 controller: _foodAiQueryCtrl,
                 decoration: const InputDecoration(
-                  hintText: 'مثلاً: ۶ قاشق برنج با نصف سیخ جوجه...',
+                  hintText: 'با جزئیات بنویس (برای غذاهای مایع ترجیحاً عکس بفرست 🍲📸)',
                   prefixIcon: Icon(Icons.fastfood_rounded),
                 ),
               ),
@@ -8400,7 +8401,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
                                 foodDescription: txt,
                               );
                               if (res != null && mounted) {
-                                setState(() => _lastAiFoodResult = res);
+                                setState(() { _lastAiFoodResult = res; _aiFoodEditUsed = false; });
                               }
                             },
                       icon: const Icon(Icons.auto_awesome_rounded, size: 18),
@@ -8445,9 +8446,65 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '✅ ${_lastAiFoodResult!['title']} (در غذاهای سفارشی ذخیره شد 💾)',
-                        style: const TextStyle(fontWeight: FontWeight.w900),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '✅ ${_lastAiFoodResult!['title']} (در غذاهای سفارشی ذخیره شد 💾)',
+                              style: const TextStyle(fontWeight: FontWeight.w900),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: _aiFoodEditUsed
+                                ? 'ویرایش این مورد انجام شده ✅'
+                                : 'اصلاح تشخیص هوش مصنوعی (۱ بار مجاز) ✏️',
+                            onPressed: (_aiFoodEditUsed || c.isLoadingAi)
+                                ? null
+                                : () async {
+                                    final editCtrl = TextEditingController();
+                                    final fixText = await showDialog<String>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: const Text('اصلاح تشخیص غذا ✏️', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                                        content: TextField(
+                                          controller: editCtrl,
+                                          maxLines: 2,
+                                          decoration: const InputDecoration(
+                                            hintText: 'مثلاً: این نون بربریه نه سنگک، یا مرغش بیشتره...',
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(ctx),
+                                            child: const Text('بیخیال'),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () => Navigator.pop(ctx, editCtrl.text.trim()),
+                                            child: const Text('اصلاح کن 🚀'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (fixText == null || fixText.isEmpty || !mounted) return;
+                                    final prevTitle = _lastAiFoodResult!['title'] ?? '';
+                                    final res = await c.analyzeFoodWithAi(
+                                      context,
+                                      foodDescription: 'تشخیص قبلی: $prevTitle | اصلاح کاربر: $fixText (لطفاً ماکروها و کالری را دقیقاً طبق اصلاح کاربر دوباره حساب کن)',
+                                    );
+                                    if (res != null && mounted) {
+                                      setState(() {
+                                        _lastAiFoodResult = res;
+                                        _aiFoodEditUsed = true;
+                                      });
+                                    }
+                                  },
+                            icon: Icon(
+                              Icons.edit_rounded,
+                              size: 20,
+                              color: _aiFoodEditUsed ? Colors.grey : BMColors.neonCyan,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       Container(
@@ -11608,6 +11665,13 @@ class _CeoCommandCenterPageState extends State<CeoCommandCenterPage> {
     final int trialCount = (stats['active_trial_users_count'] as num?)?.toInt() ?? 0;
     final double trialPct = (stats['active_trial_users_percent'] as num?)?.toDouble() ?? 0.0;
     final int todayAi = (stats['today_ai_requests'] as num?)?.toInt() ?? 0;
+    final int onlineNow = (stats['online_users_now'] as num?)?.toInt() ?? 0;
+    final tokMap = (stats['token_usage'] as Map?) ?? {};
+    final int tokDaily = (tokMap['daily'] as num?)?.toInt() ?? 0;
+    final int tokWeekly = (tokMap['weekly'] as num?)?.toInt() ?? 0;
+    final int tokMonthly = (tokMap['monthly'] as num?)?.toInt() ?? 0;
+    final int tokYearly = (tokMap['yearly'] as num?)?.toInt() ?? 0;
+    final int tokAllTime = (tokMap['all_time'] as num?)?.toInt() ?? 0;
     final bool ceoKeyOk = stats['ceo_dedicated_key_active'] == true;
 
     final topH = (stats['top_highlights'] as Map?) ?? {};
@@ -11763,6 +11827,44 @@ class _CeoCommandCenterPageState extends State<CeoCommandCenterPage> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                _statBox(
+                  'کاربران آنلاین الان 🟢',
+                  '$onlineNow نفر',
+                  'کاربران فعال در ۵ دقیقه اخیر',
+                  BMColors.neonGreen,
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: bmCardColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: BMColors.neonCyan.withValues(alpha: 0.4)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '🪙 آمار مصرف توکن هوش مصنوعی (کل سرور)',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('• امروز: $tokDaily توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      Text('• این هفته: $tokWeekly توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      Text('• این ماه: $tokMonthly توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      Text('• امسال: $tokYearly توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      const Divider(height: 14),
+                      Text(
+                        '🔥 کل مصرف از شروع سرور: $tokAllTime توکن',
+                        style: TextStyle(color: BMColors.neonCyan, fontWeight: FontWeight.w900, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: const [],
                 ),
                 const SizedBox(height: 14),
                 Container(
