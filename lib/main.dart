@@ -9265,7 +9265,7 @@ class WeeklyMealPlanTab extends StatelessWidget {
                               if ((_bmMealVotes[fKey] ?? 0) == 1) {
                                 _bmMealVotes[fKey] = 0;
                               } else {
-                                _bmHandleMealVote(mCtx, fKey, 1, onNavigateTab);
+                                _bmHandleMealVote(mCtx, fKey, 1, onNavigateTab, controller: c);
                                 _bmMealVotes[fKey] = 1;
                               }
                               setVoteState(() {});
@@ -9306,7 +9306,7 @@ class WeeklyMealPlanTab extends StatelessWidget {
                               if ((_bmMealVotes[fKey] ?? 0) == -1) {
                                 _bmMealVotes[fKey] = 0;
                               } else {
-                                _bmHandleMealVote(mCtx, fKey, -1, onNavigateTab);
+                                _bmHandleMealVote(mCtx, fKey, -1, onNavigateTab, controller: c);
                                 _bmMealVotes[fKey] = -1;
                               }
                               setVoteState(() {});
@@ -12267,8 +12267,9 @@ Future<void> _bmHandleMealVote(
   BuildContext context,
   String mealKey,
   int vote,
-  void Function(int)? onNavigateTab,
-) async {
+  void Function(int)? onNavigateTab, {
+  BodyModController? controller,
+}) async {
   _bmMealVotes[mealKey] = (_bmMealVotes[mealKey] == vote) ? 0 : vote;
   if (_bmMealVotes[mealKey] == 0) return;
 
@@ -12301,7 +12302,26 @@ Future<void> _bmHandleMealVote(
                 ),
                 onPressed: () {
                   Navigator.of(dCtx).pop();
-                  onNavigateTab(2);
+                  if (controller != null) {
+                    const inviteText = 'رفیق اگه پیشنهاد یا انتقادی داری خیلی راحت و بی تعارف به من بگو\nحتی اگه انتقاد هم کنی نه تنها ناراحت نمیشم بلکه خودمو بهتر میکنم و خیلی هم خوشحال میشم 😂😍';
+                    if (controller.chatMessages.isEmpty || controller.chatMessages.last.text != inviteText) {
+                      final now = TimeOfDay.now();
+                      final timeStr = '\${now.hour.toString().padLeft(2, "0")}:\${now.minute.toString().padLeft(2, "0")}';
+                      controller.chatMessages.add(
+                        ChatMessageModel(
+                          id: 'ai_feedback_\${DateTime.now().millisecondsSinceEpoch}',
+                          isUser: false,
+                          text: inviteText,
+                          timeLabel: timeStr,
+                          estimatedTokens: 0,
+                          estimatedCoins: 0,
+                        ),
+                      );
+                      controller.saveAllToDisk();
+                      controller.notifyListeners();
+                    }
+                  }
+                  onNavigateTab(3);
                 },
                 child: const Text('رفتن به چت 🤖', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
