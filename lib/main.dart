@@ -3958,7 +3958,7 @@ class BodyModController extends ChangeNotifier {
           text:
               'سلام قهرمان! 👋🔥 من مربی هوشمند اختصاصی تو توی BodyMod هستم.\n'
               'هر سوالی درباره تغذیه، جایگزینی غذاها، مکمل‌ها یا تکنیک حرکات داری بپرس!\n\n'
-              '',
+              '⚠️ رفیق فعلاً هوش مصنوعی ما کندذهن محسوب میشه 😂 فقط ۱۰ تا پیام قبلی رو یادش میمونه!',
           timeLabel: 'الان',
         ),
       ];
@@ -5761,6 +5761,14 @@ class BodyModController extends ChangeNotifier {
     String aiReply = '';
     try {
       final uri = Uri.parse('${AppConfig.serverBaseUrl}/api/ai/chat');
+      final prevMsgs = chatMessages.where((m) => m.id != 'welcome_ai').toList();
+      if (prevMsgs.isNotEmpty) prevMsgs.removeLast();
+      final historySlice = prevMsgs.length > 20
+          ? prevMsgs.sublist(prevMsgs.length - 20)
+          : prevMsgs;
+      final historyPayload = historySlice
+          .map((m) => {'role': m.isUser ? 'user' : 'model', 'text': m.text})
+          .toList();
       final response = await http
           .post(
             uri,
@@ -5769,6 +5777,7 @@ class BodyModController extends ChangeNotifier {
               'prompt': clean,
               'model': profile.preferredModel,
               'profile': profile.toJson(),
+              'history': historyPayload,
             }),
           )
           .timeout(const Duration(seconds: 16));
@@ -12561,6 +12570,16 @@ class _BmFullScreenChatPage extends StatelessWidget {
                         ),
                       );
                     },
+                  ),
+                ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  color: Colors.amber.withOpacity(0.12),
+                  child: const Text(
+                    '⚠️ رفیق فعلاً هوش مصنوعی ما کندذهن محسوب میشه 😂 فقط ۱۰ تا پیام قبلی رو یادش میمونه!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11.5, color: Colors.amber, fontWeight: FontWeight.w600),
                   ),
                 ),
                 SafeArea(
