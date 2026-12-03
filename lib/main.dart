@@ -9252,8 +9252,8 @@ class WeeklyMealPlanTab extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Builder(
-                    builder: (mCtx) {
+                  StatefulBuilder(
+                    builder: (mCtx, setVoteState) {
                       final fKey = '${slot.mealType}_${slot.title}';
                       final int vote = _bmMealVotes[fKey] ?? 0;
                       return Row(
@@ -9261,7 +9261,15 @@ class WeeklyMealPlanTab extends StatelessWidget {
                         children: [
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
-                            onTap: () => _bmHandleMealVote(mCtx, fKey, 1, onNavigateTab),
+                            onTap: () {
+                              if ((_bmMealVotes[fKey] ?? 0) == 1) {
+                                _bmMealVotes[fKey] = 0;
+                              } else {
+                                _bmHandleMealVote(mCtx, fKey, 1, onNavigateTab);
+                                _bmMealVotes[fKey] = 1;
+                              }
+                              setVoteState(() {});
+                            },
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
@@ -9294,7 +9302,15 @@ class WeeklyMealPlanTab extends StatelessWidget {
                           const SizedBox(width: 8),
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
-                            onTap: () => _bmHandleMealVote(mCtx, fKey, -1, onNavigateTab),
+                            onTap: () {
+                              if ((_bmMealVotes[fKey] ?? 0) == -1) {
+                                _bmMealVotes[fKey] = 0;
+                              } else {
+                                _bmHandleMealVote(mCtx, fKey, -1, onNavigateTab);
+                                _bmMealVotes[fKey] = -1;
+                              }
+                              setVoteState(() {});
+                            },
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
