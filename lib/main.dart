@@ -11703,6 +11703,12 @@ class _CeoCommandCenterPageState extends State<CeoCommandCenterPage> {
     final int tokMonthly = (tokMap['monthly'] as num?)?.toInt() ?? 0;
     final int tokYearly = (tokMap['yearly'] as num?)?.toInt() ?? 0;
     final int tokAllTime = (tokMap['all_time'] as num?)?.toInt() ?? 0;
+    final ceoTokMap = (stats['ceo_token_usage'] as Map?) ?? {};
+    final int ceoTokDaily = (ceoTokMap['daily'] as num?)?.toInt() ?? 0;
+    final int ceoTokWeekly = (ceoTokMap['weekly'] as num?)?.toInt() ?? 0;
+    final int ceoTokMonthly = (ceoTokMap['monthly'] as num?)?.toInt() ?? 0;
+    final int ceoTokYearly = (ceoTokMap['yearly'] as num?)?.toInt() ?? 0;
+    final int ceoTokAllTime = (ceoTokMap['all_time'] as num?)?.toInt() ?? 0;
     final bool ceoKeyOk = stats['ceo_dedicated_key_active'] == true;
 
     final topH = (stats['top_highlights'] as Map?) ?? {};
@@ -11888,8 +11894,23 @@ class _CeoCommandCenterPageState extends State<CeoCommandCenterPage> {
                       Text('• امسال: $tokYearly توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
                       const Divider(height: 14),
                       Text(
-                        '🔥 کل مصرف از شروع سرور: $tokAllTime توکن',
+                        '🔥 کل مصرف کاربران از شروع سرور: $tokAllTime توکن',
                         style: TextStyle(color: BMColors.neonCyan, fontWeight: FontWeight.w900, fontSize: 13),
+                      ),
+                      const Divider(height: 18),
+                      const Text(
+                        '👑 مصرف کلید اختصاصی مدیرعامل (API خودت)',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5),
+                      ),
+                      const SizedBox(height: 6),
+                      Text('• امروز: $ceoTokDaily توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      Text('• این هفته: $ceoTokWeekly توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      Text('• این ماه: $ceoTokMonthly توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      Text('• امسال: $ceoTokYearly توکن', style: TextStyle(color: bmTextSubColor, fontSize: 12.5)),
+                      const SizedBox(height: 4),
+                      Text(
+                        '💎 کل مصرف API مدیرعامل: $ceoTokAllTime توکن',
+                        style: TextStyle(color: BMColors.whaleGold, fontWeight: FontWeight.w900, fontSize: 13),
                       ),
                     ],
                   ),
