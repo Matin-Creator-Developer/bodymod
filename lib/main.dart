@@ -7897,11 +7897,39 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
       final bytes = await file.readAsBytes();
       final b64 = base64Encode(bytes);
       if (!mounted) return;
+      final noteCtrl = TextEditingController(text: _foodAiQueryCtrl.text.trim());
+      final userNote = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text(
+            'توضیح اختیاری برای دقت بیشتر 📸✨',
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5),
+          ),
+          content: TextField(
+            controller: noteCtrl,
+            minLines: 2,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              hintText: 'مثلاً: سوپ خونگیه، مرغش زیاده، نون بربریه... (خالی بذاری هم مشکلی نیست)',
+              hintMaxLines: 3,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, null),
+              child: const Text('بیخیال'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, noteCtrl.text.trim()),
+              child: const Text('آنالیز کن 🚀'),
+            ),
+          ],
+        ),
+      );
+      if (userNote == null || !mounted) return;
       final res = await c.analyzeFoodWithAi(
         context,
-        foodDescription: _foodAiQueryCtrl.text.trim().isEmpty
-            ? 'عکس وعده غذایی'
-            : _foodAiQueryCtrl.text.trim(),
+        foodDescription: userNote.isEmpty ? 'عکس وعده غذایی' : userNote,
         base64Image: b64,
       );
       if (res != null && mounted) {
@@ -8376,8 +8404,11 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
               const SizedBox(height: 8),
               TextField(
                 controller: _foodAiQueryCtrl,
+                minLines: 2,
+                maxLines: 4,
                 decoration: const InputDecoration(
                   hintText: 'با جزئیات بنویس (برای غذاهای مایع ترجیحاً عکس بفرست 🍲📸)',
+                  hintMaxLines: 3,
                   prefixIcon: Icon(Icons.fastfood_rounded),
                 ),
               ),
