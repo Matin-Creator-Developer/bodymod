@@ -7,7 +7,7 @@ for_alireza.txt
 live_from_cf.js
 *.keystore
 *.jks
-key_b64.txt
+*-base64.txt
 __pycache__/
 *.pyc
 earth_burn.mp4
