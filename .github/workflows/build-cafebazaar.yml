@@ -197,7 +197,6 @@ jobs:
           python3 - << 'POOLAKEY_FIX_EOF'
           import glob, os, re
 
-          # 1. Add jitpack.io to android/build.gradle(.kts)
           for gfile in ["android/build.gradle.kts", "android/build.gradle"]:
               if os.path.exists(gfile):
                   with open(gfile, "r", encoding="utf-8") as f:
@@ -210,7 +209,6 @@ jobs:
                       with open(gfile, "w", encoding="utf-8") as f:
                           f.write(g)
 
-          # 2. Patch flutter_poolakey plugin build.gradle (add namespace & compileSdk) and AndroidManifest.xml
           pub_cache = os.environ.get("PUB_CACHE", os.path.expanduser("~/.pub-cache"))
           for pdir in glob.glob(os.path.join(pub_cache, "hosted", "*", "flutter_poolakey-*")):
               pgradle = os.path.join(pdir, "android", "build.gradle")
@@ -246,19 +244,21 @@ jobs:
       - name: Strictly Sign CafeBazaar APK ONLY with Secret Keystore
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "❌ خطا: سکرت RELEASE_KEYSTORE_BASE64 خالی است!"
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "❌ خطا: یکی از سکرت‌ها خالی است!"
             exit 1
           fi
           echo "$KEYSTORE_B64" | tr -d ' \n\r\t' | base64 --decode > bodymod.keystore
-          if ! keytool -list -v -keystore bodymod.keystore -alias bodymod -storepass 'Matin#1383' | grep -E "SHA1:|SHA256:"; then
+          if ! keytool -list -v -keystore bodymod.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" | grep -E "SHA1:|SHA256:"; then
             echo "❌ خطا: کلید داخل سکرت معتبر نیست! بیلد متوقف شد."
             rm -f bodymod.keystore
             exit 1
           fi
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
-          "$APKSIGNER" sign --ks bodymod.keystore --ks-key-alias bodymod --ks-pass pass:'Matin#1383' --key-pass pass:'Matin#1383' "BodyMod-v2.43.76-CafeBazaar.apk"
+          "$APKSIGNER" sign --ks bodymod.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" "BodyMod-v2.43.76-CafeBazaar.apk"
           "$APKSIGNER" verify --print-certs "BodyMod-v2.43.76-CafeBazaar.apk" | grep -E "SHA-1|SHA-256"
           rm -f bodymod.keystore
 
