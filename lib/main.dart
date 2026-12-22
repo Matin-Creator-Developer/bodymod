@@ -7300,6 +7300,25 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 _showInvitedUsersSheet(context, c);
               },
             ),
+            const Divider(height: 24),
+            ListTile(
+              leading: Icon(
+                Icons.apps_rounded,
+                color: BMColors.neonPurple,
+              ),
+              title: const Text(
+                'سایر برنامه‌های ما 🚀',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              subtitle: const Text(
+                'ماشین‌حساب فضایی‌ها (MegaCalc) و پازل هوشمند (به زودی...)',
+                style: TextStyle(fontSize: 11.5),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                _openOtherAppsModal(context);
+              },
+            ),
             // فقط اگر کلودفلر تایید کند که کاربر مدیرعامل است، گزینه پنل مدیرعامل نمایش داده می‌شود!
             if (c.profile.isAdmin) ...[
               const Divider(height: 24),
@@ -10960,7 +10979,7 @@ class _ProfileAndBillingTabState extends State<ProfileAndBillingTab> {
               ),
               const SizedBox(height: 6),
               const Text(
-                '🤝 رفیق، این حمایت‌ها دستمون رو می‌گیره تا سریع‌تر از فاز بتا بیایم بیرون و برنامه رو بهتر و قوی‌تر کنیم.\n\n📌 فقط یه نکته‌ی صمیمی: بدون که از هر مبلغی که حمایت می‌کنی، ۱۵ تا ۳۰ درصدش به عنوان کارمزد فروشگاه کسر می‌شه و به دست ما نمی‌رسه.\n\n❤️ با این حال، همین حمایت‌های کوچیک هم برامون غنیمته. دمت گرم!',
+                '🤝 رفیق، این حمایت‌ها دستمون رو می‌گیره تا سریع‌تر از فاز بتا بیایم بیرون و برنامه رو بهتر و قوی‌تر کنیم.\n\n📌 فقط یه نکته‌ی صمیمی: بدون که از هر مبلغی که حمایت می‌کنی، ۱۵ تا ۳۰ درصدش به عنوان کارمزد فروشگاه کسر می‌شه و به دست ما نمی‌رسه.\n\n❤️ با این حال، همین حمایت‌های کوچیک هم برامون خیلی ارزشمنده. دمت گرم!',
                 style: TextStyle(fontSize: 12.2, color: Colors.grey, height: 1.55),
               ),
               const SizedBox(height: 12),
