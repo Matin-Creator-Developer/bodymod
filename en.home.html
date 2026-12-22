@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>BodyMod | بادی‌مود: بدن مود شده</title>
-  <meta name="keywords" content="بادی‌مود, بادی مود, بادیمود, BodyMod, bodymod, BODYMOD, کالری شمار, مربی هوشمند, تناسب اندام">
-  <meta name="description" content="نسخه وب بادی‌مود (بادی مود، بادیمود) شامل کالری‌شمار آفلاین، مربی هوشمند AI و باشگاه سه‌بعدی.">
-  <link rel="canonical" href="https://bodymod.matin-mohammadi.ir/fa.index.html">
-  <link rel="alternate" hreflang="fa" href="https://bodymod.matin-mohammadi.ir/fa.index.html">
-  <link rel="alternate" hreflang="en" href="https://bodymod.matin-mohammadi.ir/en.index.html">
+  <title>BodyMod | AI Fitness & Calorie Tracker</title>
+  <meta name="keywords" content="BodyMod, bodymod, BODYMOD, Body Mod, AI Fitness Coach, Offline Calorie Tracker, Workout Planner, Matin Mohammadi">
+  <meta name="description" content="BodyMod (bodymod / BODYMOD) — Offline calorie tracker, AI fitness coach, and 3D gym companion.">
+  <link rel="canonical" href="https://bodymod.matin-mohammadi.ir/en.home.html">
+  <link rel="alternate" hreflang="en" href="https://bodymod.matin-mohammadi.ir/en.home.html">
+  <link rel="alternate" hreflang="fa" href="https://bodymod.matin-mohammadi.ir/fa.home.html">
   <link rel="alternate" hreflang="x-default" href="https://bodymod.matin-mohammadi.ir/">
-  <meta property="og:title" content="BodyMod | بادی‌مود (بادی مود): بدن مود شده">
-  <meta property="og:description" content="دستیار هوشمند تناسب اندام، کالری‌شمار آفلاین و مربی هوش مصنوعی بادی‌مود (بادیمود).">
+  <meta property="og:title" content="BodyMod | AI Fitness & Offline Calorie Tracker">
+  <meta property="og:description" content="BodyMod (bodymod / BODYMOD) — Smart AI fitness companion, offline calorie counter, and 3D gym workout app.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://bodymod.matin-mohammadi.ir/fa.index.html">
+  <meta property="og:url" content="https://bodymod.matin-mohammadi.ir/en.home.html">
   <style>
     :root {
       --bg-dark: #070a12; --card-bg: #0f1626; --inner-bg: #080d18;
@@ -40,7 +40,7 @@
       backdrop-filter: blur(14px); border-bottom: 1px solid var(--card-border); padding: 10px 14px;
     }
     .app-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .header-right, .header-left { display: flex; align-items: center; gap: 8px; }
+    .header-left, .header-right { display: flex; align-items: center; gap: 8px; }
     .menu-btn {
       background: var(--inner-bg); border: 1px solid var(--card-border); color: var(--neon-cyan);
       width: 38px; height: 38px; border-radius: 11px; font-size: 19px; cursor: pointer;
@@ -76,11 +76,11 @@
     .cal-circle-box { background: var(--inner-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 12px; text-align: center; }
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px); z-index: 2000; display: none; }
     .drawer-panel {
-      position: fixed; top: 0; right: -295px; width: 280px; height: 100vh; background: var(--drawer-bg);
-      border-left: 1px solid var(--card-border); z-index: 2001; padding: 18px 14px; transition: right 0.25s ease;
+      position: fixed; top: 0; left: -295px; width: 280px; height: 100vh; background: var(--drawer-bg);
+      border-right: 1px solid var(--card-border); z-index: 2001; padding: 18px 14px; transition: left 0.25s ease;
       display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
     }
-    .drawer-panel.open { right: 0; }
+    .drawer-panel.open { left: 0; }
     .drawer-item {
       display: flex; align-items: center; justify-content: space-between; width: 100%;
       background: var(--inner-bg); border: 1px solid rgba(148,163,184,0.16); color: var(--text-main);
@@ -113,13 +113,13 @@
 <body>
   <header class="top-sticky-shell">
     <div class="app-header">
-      <div class="header-right">
+      <div class="header-left">
         <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
         <div class="brand-title">⚡ BodyMod Web</div>
       </div>
-      <div class="header-left">
-        <a href="en.index.html" class="top-btn lang-link">EN 🇺🇸</a>
-        <button class="top-btn" onclick="openMarketModal()">📥 دانلود اپلیکیشن</button>
+      <div class="header-right">
+        <a href="fa.home.html" class="top-btn lang-link">FA 🇮🇷</a>
+        <button class="top-btn" onclick="openMarketModal()">📥 Get App</button>
       </div>
     </div>
   </header>
@@ -128,54 +128,54 @@
   <aside class="drawer-panel" id="drawerPanel">
     <div>
       <div style="display:flex; justify-content:space-between; margin-bottom:12px; border-bottom:1px solid var(--card-border); padding-bottom:10px;">
-        <span style="font-weight:900; font-size:14.5px; color:var(--neon-cyan);">⚡ منوی بادی‌مود</span>
+        <span style="font-weight:900; font-size:14.5px; color:var(--neon-cyan);">⚡ BodyMod Menu</span>
         <button onclick="toggleDrawer(false)" style="background:none; border:none; color:var(--text-muted); font-size:18px; cursor:pointer;">✕</button>
       </div>
       <button class="drawer-item" onclick="cycleThemeMode()" style="border-color:var(--neon-purple);">
-        <span>🌓 تم نمایش:</span><b id="themeStatusLabel" style="color:var(--neon-cyan); font-size:11.5px;">📱 سیستم</b>
+        <span>🌓 Theme:</span><b id="themeStatusLabel" style="color:var(--neon-cyan); font-size:11.5px;">📱 System</b>
       </button>
-      <button class="drawer-item" onclick="toggleDrawer(false)"><span>📊 کالری‌شمار آفلاین</span><span>✅</span></button>
-      <button class="drawer-item locked-online" onclick="openMarketModal()"><span>🍱 برنامه غذایی هوشمند AI</span><span>🔒</span></button>
-      <button class="drawer-item locked-online" onclick="openMarketModal()"><span>🏋️ باشگاه سه‌بعدی</span><span>🔒</span></button>
-      <button class="drawer-item locked-online" onclick="openMarketModal()"><span>🤖 چت با مربی هوشمند</span><span>🔒</span></button>
+      <button class="drawer-item" onclick="toggleDrawer(false)"><span>📊 Offline Calorie Tracker</span><span>✅</span></button>
+      <button class="drawer-item locked-online" onclick="openMarketModal()"><span>🍱 AI Meal Planner</span><span>🔒</span></button>
+      <button class="drawer-item locked-online" onclick="openMarketModal()"><span>🏋️ 3D Gym & Workouts</span><span>🔒</span></button>
+      <button class="drawer-item locked-online" onclick="openMarketModal()"><span>🤖 AI Fitness Coach</span><span>🔒</span></button>
     </div>
     <div style="border-top:1px solid var(--card-border); padding-top:12px;">
-      <button class="btn btn-purple" style="width:100%; font-size:12px;" onclick="openMarketModal()">📥 دانلود نسخه کامل اپلیکیشن</button>
+      <button class="btn btn-purple" style="width:100%; font-size:12px;" onclick="openMarketModal()">📥 Download Full Mobile App</button>
     </div>
   </aside>
 
   <main class="main-viewport">
     <div class="card" style="background:linear-gradient(135deg, rgba(0,245,212,0.12), rgba(155,93,229,0.12)); text-align:center;">
-      <h2 style="margin:0 0 6px; font-size:16px; color:var(--neon-cyan);">نسخه وب بادی‌مود (امکانات آفلاین)</h2>
-      <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 12px;">برای استفاده از مربی هوشمند، باشگاه سه‌بعدی و برنامه‌های ابری بادی مود، اپلیکیشن را نصب کنید.</p>
-      <button class="btn" onclick="openMarketModal()">🚀 دانلود اپلیکیشن (به‌زودی...)</button>
+      <h2 style="margin:0 0 6px; font-size:16px; color:var(--neon-cyan);">BodyMod Web (Offline Tools)</h2>
+      <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 12px;">Install the mobile app to unlock AI Coach, 3D Gym, and cloud nutrition plans.</p>
+      <button class="btn" onclick="openMarketModal()">🚀 Get Mobile App (Coming Soon...)</button>
     </div>
 
     <div class="card">
-      <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🎯 کالری‌شمار و ثبت دستی آفلاین</div>
+      <div style="font-weight:900; font-size:14px; margin-bottom:8px;">🎯 Offline Calorie & Water Tracker</div>
       <div class="cal-summary-grid">
         <div class="cal-circle-box">
-          <div style="font-size:11px; color:var(--text-muted);">کالری امروز</div>
+          <div style="font-size:11px; color:var(--text-muted);">Today's Calories</div>
           <div style="font-size:20px; font-weight:900; color:var(--neon-cyan);" id="calEatenNum">0</div>
         </div>
         <div>
-          <div style="font-size:11.5px;">💧 آب: <b id="waterCountText" style="color:var(--neon-blue);">0</b> لیوان</div>
-          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-top:6px;" onclick="addWater(1)">➕ اضافه کردن آب</button>
+          <div style="font-size:11.5px;">💧 Water: <b id="waterCountText" style="color:var(--neon-blue);">0</b> glasses</div>
+          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-top:6px;" onclick="addWater(1)">➕ Add Water</button>
         </div>
       </div>
       <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px; margin-bottom:6px;">
-        <input type="text" id="manualFoodName" placeholder="نام خوراکی">
-        <input type="number" id="manualFoodCal" placeholder="کالری (kcal)">
+        <input type="text" id="manualFoodName" placeholder="Food name">
+        <input type="number" id="manualFoodCal" placeholder="Calories (kcal)">
       </div>
-      <button class="btn" style="width:100%; font-size:12px;" onclick="addManualFoodWeb()">➕ ثبت در کالری‌شمار امروز</button>
+      <button class="btn" style="width:100%; font-size:12px;" onclick="addManualFoodWeb()">➕ Log Food</button>
       <div id="todayFoodsList" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
     </div>
   </main>
 
   <footer class="app-footer">
     <div class="footer-inner">
-      <div style="font-weight:900; font-size:13px; color:var(--neon-cyan); margin-bottom:4px;">⚡ BodyMod | بادی‌مود</div>
-      <div style="font-size:11px; color:var(--text-muted);">توسعه‌دهنده: Matin Mohammadi © ۲۰۲۶</div>
+      <div style="font-weight:900; font-size:13px; color:var(--neon-cyan); margin-bottom:4px;">⚡ BodyMod</div>
+      <div style="font-size:11px; color:var(--text-muted);">Developed by Matin Mohammadi © 2026</div>
     </div>
     <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0;">
       <a href="https://github.com/Matin-Creator-Developer/bodymod" target="_blank"><img src="https://img.shields.io/badge/Hosted_by-GitHub_Pages-181717?style=for-the-badge&logo=github&logoColor=white" style="border-radius:8px;height:28px;"></a>
@@ -189,15 +189,13 @@
   <div class="modal-overlay" id="marketModal" onclick="if(event.target===this)closeMarketModal()">
     <div class="modal-card">
       <div style="font-size:38px; margin-bottom:6px;">🚀</div>
-      <h3 style="margin:0 0 8px; color:var(--neon-cyan); font-size:16px;">نصب نسخه کامل BodyMod</h3>
-      <p style="font-size:12px; color:var(--text-muted); line-height:1.6; margin:0 0 16px;">برای دسترسی به مربی هوشمند و باشگاه سه‌بعدی، نسخه موبایل به‌زودی در مارکت‌های رسمی منتشر می‌شود:</p>
+      <h3 style="margin:0 0 8px; color:var(--neon-cyan); font-size:16px;">Install Full BodyMod App</h3>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6; margin:0 0 16px;">AI Coach, 3D Gym, and cloud plans are coming soon to official mobile stores:</p>
       <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
-        <a href="#" onclick="return false;" class="market-store-btn"><img src="bazar.png" alt="بازار" onerror="this.style.display='none'"> کافه بازار (به‌زودی...)</a>
-        <a href="#" onclick="return false;" class="market-store-btn"><img src="myket.png" alt="مایکت" onerror="this.style.display='none'"> مایکت (به‌زودی...)</a>
-        <a href="#" onclick="return false;" class="market-store-btn"><img src="google_play.png" alt="گوگل‌پلی" onerror="this.style.display='none'"> گوگل‌پلی (به‌زودی...)</a>
-        <a href="#" onclick="return false;" class="market-store-btn"><img src="app_store.png" alt="اپ‌استور" onerror="this.style.display='none'"> اپ‌استور (به‌زودی...)</a>
+        <a href="#" onclick="return false;" class="market-store-btn"><img src="google_play.png" alt="Google Play" onerror="this.style.display='none'"> Google Play (Coming Soon...)</a>
+        <a href="#" onclick="return false;" class="market-store-btn"><img src="app_store.png" alt="App Store" onerror="this.style.display='none'"> App Store (Coming Soon...)</a>
       </div>
-      <button class="modal-close-btn" onclick="closeMarketModal()">بستن پنجره</button>
+      <button class="modal-close-btn" onclick="closeMarketModal()">Close</button>
     </div>
   </div>
 
@@ -212,7 +210,7 @@
       const eff = getEffectiveTheme();
       document.body.classList.toggle("light-mode", eff === "light");
       const lbl = document.getElementById("themeStatusLabel");
-      if (lbl) lbl.textContent = webState.themeMode === "system" ? (eff === "light" ? "📱 سیستم (روشن)" : "📱 سیستم (تاریک)") : (webState.themeMode === "dark" ? "🌙 دارک" : "☀️ لایت");
+      if (lbl) lbl.textContent = webState.themeMode === "system" ? (eff === "light" ? "📱 System (Light)" : "📱 System (Dark)") : (webState.themeMode === "dark" ? "🌙 Dark" : "☀️ Light");
     }
     function cycleThemeMode() {
       webState.themeMode = webState.themeMode === "system" ? "dark" : (webState.themeMode === "dark" ? "light" : "system");
@@ -244,7 +242,7 @@
     function addWater(n) { const k = getDateKey(); if (!webState.daysLog[k]) webState.daysLog[k] = { foods: [], water: 0 }; webState.daysLog[k].water += n; renderWebUI(); }
     function addManualFoodWeb() {
       const name = document.getElementById("manualFoodName").value.trim(), cal = Number(document.getElementById("manualFoodCal").value) || 0;
-      if (!name || cal <= 0) return alert("نام خوراکی و کالری را وارد کنید.");
+      if (!name || cal <= 0) return alert("Please enter food name and calories.");
       const k = getDateKey(); if (!webState.daysLog[k]) webState.daysLog[k] = { foods: [], water: 0 };
       webState.daysLog[k].foods.push({ name, cal });
       document.getElementById("manualFoodName").value = ""; document.getElementById("manualFoodCal").value = "";
