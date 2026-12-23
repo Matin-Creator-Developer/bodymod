@@ -190,12 +190,34 @@ jobs:
           BAZAAR_BILLING_EOF
 
 
+
       - name: Add Google Maven Mirror (fix 429)
         run: |
+          # اضافه کردن میرور گوگل به settings.gradle.kts
           if [ -f android/settings.gradle.kts ]; then
-            sed -i 's|mavenCentral()|maven { url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/") }\n        mavenCentral()|g' android/settings.gradle.kts
+            python3 - << 'PY'
+          import re
+          p = "android/settings.gradle.kts"
+          with open(p, "r", encoding="utf-8") as f:
+              s = f.read()
+          mirror = 'maven { url = uri("https://maven-central-eu.storage-download.googleapis.com/maven2/") }\n        mavenCentral()'
+          s = s.replace("mavenCentral()", mirror)
+          # اگه mavenCentral نبود، به pluginManagement اضافه کن
+          if "mavenCentral()" not in s and "maven-central-eu" not in s:
+              s = s.replace("pluginManagement {", 'pluginManagement {\n    repositories {\n        ' + mirror + '\n    }')
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(s)
+          PY
           elif [ -f android/settings.gradle ]; then
-            sed -i 's|mavenCentral()|maven { url "https://maven-central-eu.storage-download.googleapis.com/maven2/" }\n        mavenCentral()|g' android/settings.gradle
+            python3 - << 'PY'
+          p = "android/settings.gradle"
+          with open(p, "r", encoding="utf-8") as f:
+              s = f.read()
+          mirror = 'maven { url "https://maven-central-eu.storage-download.googleapis.com/maven2/" }\n        mavenCentral()'
+          s = s.replace("mavenCentral()", mirror)
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(s)
+          PY
           fi
 
       - name: Build CafeBazaar Release APK (32/64-bit)
