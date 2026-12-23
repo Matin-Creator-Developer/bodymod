@@ -7304,7 +7304,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             ListTile(
               leading: Icon(
                 Icons.apps_rounded,
-                color: BMColors.neonPurple,
+                color: BMColors.purpleAccent,
               ),
               title: const Text(
                 'سایر برنامه‌های ما 🚀',
