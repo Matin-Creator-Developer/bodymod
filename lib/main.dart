@@ -7341,6 +7341,114 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
+  void _openOtherAppsModal(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Dialog(
+          backgroundColor: bmCardColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: BMColors.purpleAccent, width: 2),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🚀', style: TextStyle(fontSize: 34)),
+                const SizedBox(height: 6),
+                Text(
+                  'سایر برنامه‌های ما',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: BMColors.neonCyan,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'برنامه‌های دیگه‌مون رو هم امتحان کن:',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: bmTextSubColor,
+                    height: 1.65,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _buildOtherAppBtn(
+                  ctx,
+                  'ماشین‌حساب فضایی‌ها در کافه‌بازار',
+                  'ir.matinmohammadi.megacalc',
+                  'bazaar',
+                ),
+                const SizedBox(height: 10),
+                _buildOtherAppBtn(
+                  ctx,
+                  'ماشین‌حساب فضایی‌ها در مایکت',
+                  'ir.matinmohammadi.megacalc',
+                  'myket',
+                ),
+                const SizedBox(height: 10),
+                _buildOtherAppBtn(
+                  ctx,
+                  'پازل هوشمند — به زودی... 🚧',
+                  '',
+                  '',
+                  enabled: false,
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  child: Text(
+                    'بستن پنجره ✕',
+                    style: TextStyle(
+                      color: bmTextSubColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOtherAppBtn(
+    BuildContext ctx,
+    String title,
+    String pkg,
+    String store, {
+    bool enabled = true,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: enabled ? Colors.white : Colors.white.withOpacity(0.5),
+          foregroundColor: enabled ? Colors.black : Colors.black54,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        onPressed: enabled
+            ? () async {
+                final url = store == 'bazaar'
+                    ? 'https://cafebazaar.ir/app/$pkg'
+                    : 'https://myket.ir/app/$pkg';
+                await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+              }
+            : null,
+        child: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+        ),
+      ),
+    );
+  }
+
   void _showInvitedUsersSheet(BuildContext context, BodyModController c) {
     if (!c.profile.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
