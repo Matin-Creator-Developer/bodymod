@@ -7424,6 +7424,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
     String store, {
     bool enabled = true,
   }) {
+    String? iconPath;
+    if (store == 'bazaar') iconPath = 'assets/bazar.png';
+    if (store == 'myket') iconPath = 'assets/myket.png';
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
@@ -7441,9 +7444,25 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
               }
             : null,
-        child: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (iconPath != null)
+              Opacity(
+                opacity: enabled ? 1.0 : 0.6,
+                child: Image.asset(
+                  iconPath,
+                  width: 24,
+                  height: 24,
+                  errorBuilder: (c, e, s) => Text('❌', style: TextStyle(fontSize: 10, color: Colors.red)),
+                ),
+              ),
+            if (iconPath != null) const SizedBox(width: 10),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+            ),
+          ],
         ),
       ),
     );
