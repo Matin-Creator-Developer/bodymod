@@ -1,29 +1,63 @@
-<div align="right">
-  <a href="README.fa.md">🇮🇷 نسخه فارسی (Persian)</a>
+# 🏋️ BodyMod | بادی‌مود
+
+<div align="center">
+
+![BodyMod](icon.png)
+
 </div>
 
-# BodyMod — AI-Powered Fitness & Workout Tracker 🏋️‍♂️🤖
+## 🌐 زبان / Language
 
-**BodyMod** (`ir.matinmohammadi.bodymod`) is a modern fitness, calorie-tracking, and AI-assisted workout planning application designed for Android and Web. It combines offline-first usability with smart fitness guidance to help users track their progress effortlessly.
+- [🇮🇷 فارسی](README.fa.md)
+- [🇬🇧 English](README.en.md)
 
-🌐 **Live Web Preview:** [bodymod.matin-mohammadi.ir](https://bodymod.matin-mohammadi.ir)
+---
 
-## ✨ Key Features
-- **AI Fitness Coach:** Personalized workout and nutrition guidance powered by AI.
-- **Calorie & Progress Tracking:** Simple and fast daily tracking for meals and workouts.
-- **Offline-First Web Preview:** Lightweight web version with core offline features.
-- **Dark Mode UI:** Clean, eye-friendly dark interface built for everyday use.
-- **Bilingual Support:** Designed for both Persian and English users.
+## 📸 اسکرین‌شات‌ها / Screenshots
 
-## 🛠️ Tech Stack
-- **Frontend & Web:** HTML5, CSS3, JavaScript
-- **Mobile App:** Android (`ir.matinmohammadi.bodymod`)
-- **AI Integration:** Gemini API / AI-assisted workflows
-- **Hosting & DNS:** GitHub Pages & Cloudflare
+<p align="center">
+  <img src="mockups/mockup1.png" width="250" />
+  <img src="mockups/mockup2.png" width="250" />
+  <img src="mockups/mockup3.png" width="250" />
+</p>
 
-## 🚀 Status
-Currently in active development and final polish for upcoming release on **CafeBazaar** and **Myket**.
+<p align="center">
+  <img src="mockups/mockup4.png" width="250" />
+  <img src="mockups/mockup5.png" width="250" />
+  <img src="mockups/mockup6.png" width="250" />
+</p>
 
-## 👤 Author
-**Matin Mohammadi**  
-Portfolio: [matin-mohammadi.ir](https://matin-mohammadi.ir)
+---
+
+## 🚀 درباره بادی‌مود
+
+**بادی‌مود** یه اپلیکیشن هوشمند تناسب اندام و تغذیه‌ست که با **هوش مصنوعی**، برنامه‌ی تمرینی و غذایی **اختصاصی** برات می‌سازه.
+
+### ✨ ویژگی‌ها
+- 🤖 **مربی هوشمند AI:** برنامه‌ی تمرینی ۷ روزه (بر اساس تجهیزات، هدف، وزن، قد، سن)
+- 🍎 **کالری‌شمار:** تشخیص ماکرو غذا با عکس (AI Vision)
+- 💪 **باشگاه سه‌بعدی:** نمایش حرکات ورزشی
+- 📊 **آمار و پیشرفت:** نمودار وزن، کالری، تمرین
+- 🎁 **سیستم ارجاع:** ۳۰٪ تخفیف برای دوستت + ۳ روز اشتراک رایگان برای تو
+- 🌙 **تم دارک/لایت:** نئونی و مدرن
+
+### 🛠️ تکنولوژی
+- **فرانت‌اند:** Flutter & Dart
+- **بک‌اند:** Cloudflare Workers + KV
+- **هوش مصنوعی:** Gemini (Free Tier → DeepSeek در آینده)
+- **پرداخت:** Poolakey (بازار) + Myket IAP
+
+### 📥 دانلود
+- 🟢 **کافه‌بازار:** [bodymod](https://cafebazaar.ir/app/ir.matinmohammadi.bodymod)
+- 🔵 **مایکت:** [bodymod](https://myket.ir/app/ir.matinmohammadi.bodymod)
+
+### 👨‍💻 توسعه‌دهنده
+**متین محمدی (Matin Mohammadi)**
+- 🌐 وب‌سایت: [matin-mohammadi.ir](https://matin-mohammadi.ir)
+- 🐙 گیت‌هاب: [@Matin-Creator-Developer](https://github.com/Matin-Creator-Developer)
+
+---
+
+## 📢 کانال رسمی
+- 📱 **بله:** [@bodymod_channel](https://ble.ir/bodymod_channel)
+- ✈️ **تلگرام:** [@bodymod_channel](https://t.me/bodymod_channel)
